@@ -1,0 +1,26 @@
+# BraTS dataset
+asnr-miccai-brats2023-gli-challenge-trainingdata/
+asnr-miccai-brats2023-gli-challenge-validationdata/
+
+# BraTS zip files
+asnr-miccai-brats2023-gli-challenge-trainingdata.zip
+asnr-miccai-brats2023-gli-challenge-validationdata.zip
+
+# Medical image files
+data/
+*.nii
+*.nii.gz
+
+
+# Models
+*.pth
+*.pt
+
+# Outputs
+outputs/
+results/
+logs/
+
+# Python
+__pycache__/
+.ipynb_checkpoints/
