@@ -5,12 +5,11 @@ import nibabel as nib
 import cv2
 from tqdm import tqdm
 
-
-RAW_DATA_DIR = r"C:\Users\srite\OneDrive\Desktop\uncertainty_medical_segmentation\asnr-miccai-brats2023-gli-challenge-trainingdata\ASNR-MICCAI-BraTS2023-GLI-Challenge-TrainingData"
-OUTPUT_DIR = r"C:\Users\srite\OneDrive\Desktop\uncertainty_medical_segmentation\data\processed"
+RAW_DATA_DIR = "/home/pa_ss26_fayaz_group3/brats_data/ASNR-MICCAI-BraTS2023-GLI-Challenge-TrainingData"
+OUTPUT_DIR = "/home/pa_ss26_fayaz_group3/Uncertainity_aware_Medical_imaage_segmentation/data/processed"
 
 IMAGE_SIZE = 128
-MAX_PATIENTS = 20   # start small first
+MAX_PATIENTS = None   
 
 
 def normalize_mri(volume):

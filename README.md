@@ -1,93 +1,296 @@
-# Uncertainty- Aware Medical Image Segmentation
+# 🧠 Uncertainty-Aware Brain Tumor Segmentation using U-Net
 
+A deep learning framework for **brain tumor segmentation** with **uncertainty estimation** on the **BraTS 2023 dataset**. This project compares multiple uncertainty estimation techniques to improve the reliability and interpretability of medical image segmentation.
 
+---
 
-## Getting started
+## 📌 Project Overview
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+Automatic brain tumor segmentation using deep learning has achieved high accuracy, but predictions alone are insufficient for clinical applications. In medical imaging, it is equally important to know **how confident the model is** in its predictions.
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+This project develops an **uncertainty-aware segmentation framework** using U-Net and compares three uncertainty estimation techniques:
 
-## Add your files
+- Monte Carlo Dropout (MC Dropout)
+- Test-Time Augmentation (TTA)
+- Deep Ensemble
 
-* [Create](https://docs.gitlab.com/user/project/repository/web_editor/#create-a-file) or [upload](https://docs.gitlab.com/user/project/repository/web_editor/#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+The framework not only predicts tumor masks but also generates uncertainty maps that highlight regions where the model is less confident.
+
+---
+
+## 🎯 Objectives
+
+- Train a U-Net model for brain tumor segmentation.
+- Estimate prediction uncertainty.
+- Compare different uncertainty estimation methods.
+- Analyze whether uncertainty correlates with segmentation errors.
+- Provide visual uncertainty maps for clinical interpretation.
+- Develop a simple Streamlit interface for interactive demonstration.
+
+---
+
+## 📂 Dataset
+
+**BraTS 2023 Adult Glioma Dataset**
+
+The dataset contains MRI scans of brain tumor patients with four modalities:
+
+- T1
+- T1ce
+- T2
+- FLAIR
+
+Ground truth annotations include tumor segmentation masks.
+
+For this project:
+
+- MRI volumes are converted into 2D slices.
+- Only slices containing tumor are retained.
+- Images are resized to **128 × 128**.
+- Multi-class masks are converted to binary masks.
+
+---
+
+## 🏗️ Project Structure
 
 ```
-cd existing_repo
-git remote add origin https://gitlab2.informatik.uni-wuerzburg.de/s506523/uncertainty-aware-medical-image-segmentation.git
-git branch -M main
-git push -uf origin main
+Uncertainty_aware_Medical_image_segmentation/
+
+│
+├── data/
+│   ├── raw/
+│   └── processed/
+│       ├── images/
+│       └── masks/
+│
+├── notebooks/
+│   ├── 01_data_visualization.ipynb
+│   ├── 03_train_unet.ipynb
+│   └── 04_compare_uncertainty_methods.ipynb
+│
+├── src/
+│   ├── preprocess_brats.py
+│   ├── dataset.py
+│   ├── train.py
+│   ├── uncertainty.py
+│   └── unet.py
+│
+├── results/
+│   ├── models/
+│   ├── figures/
+│   └── predictions/
+│
+├── app.py
+├── requirements.txt
+└── README.md
 ```
 
-## Integrate with your tools
+---
 
-* [Set up project integrations](https://gitlab2.informatik.uni-wuerzburg.de/s506523/uncertainty-aware-medical-image-segmentation/-/settings/integrations)
+## 🧠 Model Architecture
 
-## Collaborate with your team
+Baseline segmentation network:
 
-* [Invite team members and collaborators](https://docs.gitlab.com/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/user/project/merge_requests/creating_merge_requests/)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/user/project/issues/managing_issues/#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+- U-Net
+- Encoder-Decoder Architecture
+- Skip Connections
+- Dice + Binary Cross Entropy Loss
+- Adam Optimizer
+- Dropout = 0.2
 
-## Test and Deploy
+---
 
-Use the built-in continuous integration in GitLab.
+## 🔍 Uncertainty Estimation Methods
 
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/topics/autodevops/requirements/)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ci/environments/protected_environments/)
+### 1. Monte Carlo Dropout
 
-***
+- Dropout remains active during inference.
+- Multiple forward passes are performed.
+- Pixel-wise variance represents uncertainty.
 
-# Editing this README
+---
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+### 2. Test-Time Augmentation (TTA)
 
-## Suggestions for a good README
+- Multiple augmented versions of the same image are predicted.
+- Predictions are transformed back.
+- Variance between predictions measures uncertainty.
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+---
 
-## Name
-Choose a self-explaining name for your project.
+### 3. Deep Ensemble
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+- Three independently trained U-Net models.
+- Predictions are averaged.
+- Variance across models represents uncertainty.
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+---
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+## ⚙️ Training Configuration
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+| Parameter | Value |
+|------------|--------|
+| Dataset | BraTS 2023 |
+| Image Size | 128 × 128 |
+| Batch Size | 16 |
+| Epochs | 20 |
+| Optimizer | Adam |
+| Learning Rate | 1e-4 |
+| Loss | Dice + BCE |
+| GPU | NVIDIA RTX 3060 |
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+---
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+## 📊 Segmentation Performance
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+| Metric | Score |
+|----------|--------|
+| Dice Score | 0.945 |
+| IoU | 0.897 |
+| Precision | 0.980 |
+| Recall | 0.913 |
+| Specificity | 0.999 |
+| Accuracy | 0.997 |
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+---
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+## 📈 Uncertainty Evaluation
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+### MC Dropout Results
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+| Metric | Value |
+|----------|----------|
+| Mean Uncertainty | 7.76e-05 |
+| Maximum Uncertainty | 0.1276 |
+| Tumor Uncertainty | 0.00330 |
+| Background Uncertainty | 3.31e-05 |
+| Tumor / Background Ratio | 99.45 |
 
-## License
-For open source projects, say how it is licensed.
+---
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+### Error Detection
+
+| Metric | Value |
+|----------|----------|
+| Error Uncertainty | 0.0624 |
+| Correct Prediction Uncertainty | 0.00033 |
+| Error / Correct Ratio | 187.51 |
+
+These results indicate that the model is substantially more uncertain when it makes incorrect predictions.
+
+---
+
+### Average Across Validation Samples
+
+| Metric | Value |
+|----------|----------|
+| Average Tumor/Background Ratio | 554.66 |
+| Standard Deviation | 2100.10 |
+
+---
+
+## 📉 Additional Evaluation
+
+Implemented evaluation techniques include:
+
+- Dice Score
+- IoU
+- Precision
+- Recall
+- Specificity
+- Accuracy
+- Tumor vs Background Uncertainty
+- Error vs Correct Uncertainty
+- Risk-Coverage Curve
+- Error Detection Analysis
+- Clinical Triage Simulation
+- AUROC for Error Detection
+
+---
+
+## 🖼️ Visualizations
+
+The project generates:
+
+- MRI Input
+- Ground Truth
+- Predicted Mask
+- Overlay Visualization
+- Uncertainty Heatmap
+- Error Maps
+- Comparison Plots
+- Risk-Coverage Curves
+- AUROC Curves
+- Clinical Triage Plots
+
+---
+
+## 💻 Streamlit Demo
+
+The project includes an interactive Streamlit application.
+
+Features:
+
+- Upload or select MRI slice
+- Choose uncertainty estimation method
+- Display predicted segmentation
+- Display uncertainty heatmap
+- Overlay prediction on MRI
+- Confidence warning
+- Quantitative uncertainty metrics
+
+Run:
+
+```bash
+streamlit run app.py
+```
+
+---
+
+## 📷 Example Pipeline
+
+```
+MRI Scan
+      │
+      ▼
+ U-Net Segmentation
+      │
+      ▼
+ Predicted Mask
+      │
+      ▼
+Uncertainty Estimation
+      │
+      ▼
+Heatmap + Confidence Analysis
+```
+
+---
+
+## 🚀 Future Work
+
+- Vision Transformer (TransUNet / SwinUNet) comparison
+- Multi-class tumor segmentation
+- Epistemic vs Aleatoric uncertainty
+- Calibration analysis
+- Real-time clinical deployment
+- Web-based medical imaging interface
+
+---
+
+## 📚 References
+
+1. Ronneberger et al., U-Net: Convolutional Networks for Biomedical Image Segmentation (MICCAI 2015)
+
+2. Gal & Ghahramani, Dropout as a Bayesian Approximation (ICML 2016)
+
+3. Wang et al., Aleatoric and Epistemic Uncertainty in Medical Image Segmentation (MICCAI 2019)
+
+4. BraTS 2023 Challenge Dataset
+
+
+---
+
+## 📄 License
+
+This project is developed for academic research purposes.

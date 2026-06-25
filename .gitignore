@@ -12,15 +12,30 @@ data/
 *.nii.gz
 
 
-# Models
-*.pth
-*.pt
+# Dataset
+ASNR-MICCAI-BraTS2023-GLI-Challenge-TrainingData/
+data/raw/
+data/processed/
 
-# Outputs
-outputs/
-results/
-logs/
+# Zip files
+*.zip
 
 # Python
 __pycache__/
+*.pyc
+
+# Jupyter checkpoints
 .ipynb_checkpoints/
+
+# Virtual environments
+venv/
+brats_env/
+.conda/
+
+# Model weights
+*.pth
+*.pt
+
+# Results
+results/
+reports/
