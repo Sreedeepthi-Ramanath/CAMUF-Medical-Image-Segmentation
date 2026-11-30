@@ -46,7 +46,7 @@ Reviewing the 1% highest-ranked pixels captured approximately 74% of segmentatio
 1. Get the code. On the GitHub repository page, click **Code → Download ZIP** and unzip it, or clone the repository:
 
    ```bash
-   git clone https://github.com/Sreedeepthi-Ramanath/Uncertainity_aware_Medical_imaage_segmentation.git
+   git clone https://github.com/Sreedeepthi-Ramanath/CAMUF-Medical-Image-Segmentation.git
    ```
 
 2. Open a terminal in the project folder (the folder that contains this README) and create a virtual environment:
@@ -344,7 +344,7 @@ Evaluation summaries and selected figures are available in the repository's `res
 The code was developed with **Python 3.10.12**, PyTorch 2.5.1 and CUDA 12.1 (environment `brats_env`). A CUDA-capable GPU is strongly recommended for training and uncertainty generation. The dashboard and evaluation scripts can run on CPU.
 
 ```bash
-git clone https://github.com/Sreedeepthi-Ramanath/Uncertainity_aware_Medical_imaage_segmentation.git
+git clone https://github.com/Sreedeepthi-Ramanath/CAMUF-Medical-Image-Segmentation.git
 cd uncertainty-aware-medical-image-segmentation
 
 python3.10 -m venv .venv
