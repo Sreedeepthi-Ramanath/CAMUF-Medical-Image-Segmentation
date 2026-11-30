@@ -1,0 +1,30 @@
+{
+    "reference_segmentation": "deep_ensemble_mean_prediction",
+    "reference_threshold": 0.5,
+    "feature_count": 13,
+    "feature_names": [
+        "mc_calibrated_error_probability",
+        "tta_calibrated_error_probability",
+        "ensemble_calibrated_error_probability",
+        "reference_segmentation_probability",
+        "reference_entropy",
+        "reference_confidence_margin",
+        "prediction_disagreement",
+        "calibrated_uncertainty_disagreement",
+        "boundary_proximity",
+        "local_mean_mc_probability",
+        "local_mean_tta_probability",
+        "local_mean_ensemble_probability",
+        "flair_gradient_magnitude"
+    ],
+    "local_window_size": 5,
+    "training_patient_count": 87,
+    "validation_patient_count": 38,
+    "training_sample_count": 1095276,
+    "validation_sample_count": 578972,
+    "training_true_error_rate": 0.002833933899220005,
+    "validation_true_error_rate": 0.0025047141261765617,
+    "training_samples_per_class_per_slice": 150,
+    "validation_samples_per_class_per_slice": 200,
+    "random_seed": 42
+}

@@ -1,0 +1,205 @@
+%!TEX root = thesis.tex
+\chapter{Proposed Approach}
+\label{ch:approach}
+
+Calibrated Adaptive Multi-source Uncertainty Fusion (CAMUF) is a post-hoc method that estimates, for every pixel, the risk that a brain-tumor segmentation is wrong. It combines three uncertainty estimators with segmentation confidence, disagreement between methods, and image information around the predicted boundary. CAMUF outputs a risk map next to the segmentation; it does not change the segmentation mask.
+
+\section{Problem Formulation and Pipeline}
+\label{sec:approach_overview}
+Let $X\in\mathbb{R}^{4\times H\times W}$ be an MRI slice with FLAIR, T1, T1ce, and T2 channels, and let $Y\in\{0,1\}^{H\times W}$ be the binary whole-tumor annotation. An ensemble of segmentation networks produces probability maps $P^{(k)}$. The reference probability and binary segmentation are
+\begin{equation}
+P_{\mathrm{ref}}=\frac{1}{K}\sum_{k=1}^{K}P^{(k)},\qquad
+\hat{Y}_{ij}=\mathbb{I}[P_{\mathrm{ref},ij}\geq 0.5].
+\label{eq:approach_reference}
+\end{equation}
+The corresponding observed pixelwise error indicator, available only when ground truth is provided, is
+\begin{equation}
+E_{ij}=\mathbb{I}[\hat{Y}_{ij}\neq Y_{ij}].
+\label{eq:approach_error}
+\end{equation}
+CAMUF extracts a feature vector $\mathbf z_{ij}\in\mathbb R^{13}$ and predicts a risk score $R_{ij}\in[0,1]$:
+\begin{equation}
+R_{ij}=\sigma\!\left(g_\phi(\mathbf z_{ij})\right).
+\label{eq:approach_risk}
+\end{equation}
+Here $g_\phi$ returns a logit and $\sigma$ is the logistic sigmoid. The processing stages are segmentation inference, uncertainty estimation, source-wise calibration, feature construction, feature standardization, and learned risk estimation.
+
+
+Figure~\ref{fig:camuf_architecture} shows the full pipeline. The binary tumor segmentation and the error-risk map are separate outputs, so the risk map accompanies the segmentation without changing it.
+
+% Figure 4.1: Complete CAMUF Architecture
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\textwidth,keepaspectratio]
+    {figures/fig4_1_camuf_pipeline.pdf}
+
+    \caption[Overview of the CAMUF pipeline.]{Overview of the learned CAMUF pipeline. Four MRI modalities are preprocessed into aligned 2D inputs. MC Dropout, enhanced TTA, and Deep Ensemble inference provide mean predictions and raw uncertainty maps. Separate isotonic mappings produce calibrated error-related scores. Thirteen pixelwise features combine these scores with confidence, disagreement, spatial, image, and local-neighborhood information. A saved scaler and MLP produce an error-risk map. The ensemble mean and its thresholded mask remain separate reference-segmentation outputs; CAMUF does not modify that mask. Ground truth is used to define reference errors during training and evaluation, but is not required at inference.}
+
+    \label{fig:camuf_architecture}
+\end{figure}
+
+\section{Multimodal Segmentation Backbone}
+\label{sec:approach_backbone}
+The segmentation backbone is a two-dimensional U-Net with four MRI input channels. At 128$\times$128 it has three encoder stages with 64, 128, and 256 channels, a 512-channel bottleneck, and three decoder stages with 256, 128, and 64 channels. At 240$\times$240 it has one more stage: four encoder stages with 32, 64, 128, and 256 channels, a 512-channel bottleneck, and four decoder stages. Each double-convolution block uses two $3\times3$ convolutions, batch normalization \cite{ioffe2015batch} and ReLU activations, with spatial dropout \cite{srivastava2014dropout,tompson2015efficient} after the first activation. Max pooling performs downsampling; transposed convolutions perform upsampling; encoder features are concatenated with decoder features through skip connections. A final $1\times1$ convolution produces one segmentation logit per pixel. Training settings for both resolutions are given in Chapter~\ref{ch:implementation}.
+
+\section{Uncertainty Sources}
+\label{sec:approach_sources}
+\subsection{Monte Carlo Dropout}
+Dropout remains active during repeated inference. For $T$ probability maps $P_{\mathrm{MC}}^{(t)}$, define
+\begin{align}
+\bar P_{\mathrm{MC}} &= \frac{1}{T}\sum_{t=1}^{T}P_{\mathrm{MC}}^{(t)},\\
+U_{\mathrm{MC}} &= \frac{1}{T}\sum_{t=1}^{T}(P_{\mathrm{MC}}^{(t)}-\bar P_{\mathrm{MC}})^2.
+\label{eq:approach_mc}
+\end{align}
+This measures prediction variability across stochastic dropout realizations \cite{gal2016dropout}.
+
+\subsection{Test-Time Augmentation}
+The input is transformed using a predefined set of admissible augmentations. Predictions are mapped back into the original coordinate system before aggregation. If $\widetilde P_{\mathrm{TTA}}^{(a)}$ is the aligned prediction for augmentation $a$, then
+\begin{align}
+\bar P_{\mathrm{TTA}} &= \frac{1}{A}\sum_{a=1}^{A}\widetilde P_{\mathrm{TTA}}^{(a)},\\
+U_{\mathrm{TTA}} &= \frac{1}{A}\sum_{a=1}^{A}(\widetilde P_{\mathrm{TTA}}^{(a)}-\bar P_{\mathrm{TTA}})^2.
+\label{eq:approach_tta}
+\end{align}
+This formulation follows the test-time augmentation approach to uncertainty estimation \cite{ayhan2018tta,wang2019aleatoric}. The exact enhanced-TTA transformations are specified in the implementation chapter.
+
+\subsection{Deep Ensembles}
+For $K$ independently trained models, the ensemble mean is $P_{\mathrm{ref}}$ in Equation~\ref{eq:approach_reference}, and disagreement is measured as
+\begin{equation}
+U_{\mathrm{Ens}}=\frac{1}{K}\sum_{k=1}^{K}(P^{(k)}-P_{\mathrm{ref}})^2.
+\label{eq:approach_ensemble}
+\end{equation}
+The ensemble provides the reference segmentation as well as a third uncertainty source \cite{lakshminarayanan2017simple}. These raw variances measure different forms of prediction variability and need not have comparable scales.
+
+\section{Calibration of Individual Uncertainty Sources}
+\label{sec:approach_calibration}
+For each method $m\in\{\mathrm{MC},\mathrm{TTA},\mathrm{Ens}\}$, a separately fitted isotonic calibrator $c_m$ maps raw uncertainty scores to error-related values:
+\begin{equation}
+Q_m=c_m(U_m).
+\label{eq:approach_calibration}
+\end{equation}
+Each calibrator is fitted on that method's uncertainty scores paired with the errors of the same method's thresholded mean prediction, $\mathbb{I}[\bar P_m\geq0.5]\neq Y$. For the ensemble this target is the reference error $E$ of Equation~\ref{eq:approach_error}; for MC Dropout and TTA it is close to, but not identical with, $E$. Isotonic regression \cite{zadrozny2002transforming} learns a non-decreasing mapping without imposing a linear relationship. The calibrators are fitted on the feature-training patients and then kept fixed; they are not refitted for the test set or for BraTS-Africa.
+
+We call these outputs calibrated error scores. A post-hoc calibration map is valid only for the score it was fitted on \cite{guo2017calibration,zadrozny2002transforming}, so calibrating the three inputs does not make the fused CAMUF score calibrated; its calibration is measured separately in Chapter~\ref{ch:evaluation}.
+
+\section{Thirteen-dimensional Pixelwise Feature Representation}
+\label{sec:approach_features}
+For every pixel, the feature extraction pipeline constructs $\mathbf z=[z_1,\ldots,z_{13}]^\top$. The implemented feature names and definitions are summarized in Table~\ref{tab:approach_features}.
+
+\begin{table}[!htbp]
+\centering
+\caption{Thirteen features used by the learned CAMUF model.}
+\label{tab:approach_features}
+\small
+\begin{tabular}{p{0.09\textwidth}p{0.40\textwidth}p{0.40\textwidth}}
+\toprule
+\textbf{Index} & \textbf{Feature} & \textbf{Definition} \\
+\midrule
+1 & MC calibrated error score & $Q_{\mathrm{MC}}$\\
+2 & TTA calibrated error score & $Q_{\mathrm{TTA}}$\\
+3 & Ensemble calibrated error score & $Q_{\mathrm{Ens}}$\\
+4 & Reference probability & $P_{\mathrm{ref}}$\\
+5 & Reference entropy & Binary entropy of $P_{\mathrm{ref}}$\\
+6 & Confidence margin & $2|P_{\mathrm{ref}}-0.5|$\\
+7 & Prediction disagreement & Standard deviation of three method mean predictions\\
+8 & Calibrated uncertainty disagreement & Standard deviation of $Q_{\mathrm{MC}},Q_{\mathrm{TTA}},Q_{\mathrm{Ens}}$\\
+9 & Boundary proximity & Exponentially decaying distance from predicted boundary\\
+10 & Local MC uncertainty & $5\times5$ mean of $Q_{\mathrm{MC}}$\\
+11 & Local TTA uncertainty & $5\times5$ mean of $Q_{\mathrm{TTA}}$\\
+12 & Local ensemble uncertainty & $5\times5$ mean of $Q_{\mathrm{Ens}}$\\
+13 & FLAIR gradient magnitude & Normalized Sobel-gradient magnitude\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Confidence and Disagreement}
+Binary predictive entropy is
+\begin{equation}
+z_5=\frac{-P_{\mathrm{ref}}\log(P_{\mathrm{ref}}+\epsilon)
+-(1-P_{\mathrm{ref}})\log(1-P_{\mathrm{ref}}+\epsilon)}{\log 2},
+\end{equation}
+which scales the entropy to $[0,1]$. The confidence margin is $z_6=2|P_{\mathrm{ref}}-0.5|$. For a stack of method mean predictions,
+\begin{equation}
+z_7=\operatorname{Std}\bigl(\bar P_{\mathrm{MC}},\bar P_{\mathrm{TTA}},P_{\mathrm{ref}}\bigr),
+\quad
+z_8=\operatorname{Std}\bigl(Q_{\mathrm{MC}},Q_{\mathrm{TTA}},Q_{\mathrm{Ens}}\bigr),
+\label{eq:approach_disagreement}
+\end{equation}
+where standard deviation is computed pixelwise across the three entries.
+
+\subsection{Boundary and Local Context}
+The reference segmentation is eroded by one iteration and its inner boundary is obtained by the exclusive-or of the original binary mask and its erosion. Let $d_{ij}$ denote Euclidean distance to that boundary. The proximity feature is
+\begin{equation}
+z_{9,ij}=\exp(-d_{ij}/5).
+\label{eq:approach_boundary}
+\end{equation}
+The implementation returns a zero proximity map if the predicted foreground or resulting boundary is empty.
+
+For $m\in\{\mathrm{MC},\mathrm{TTA},\mathrm{Ens}\}$, the local context feature is a $5\times5$ uniform-filter mean of $Q_m$, with nearest-neighbor handling at image borders:
+\begin{equation}
+(z_{10},z_{11},z_{12})=
+\bigl(\mathcal M_{5\times5}(Q_{\mathrm{MC}}),
+\mathcal M_{5\times5}(Q_{\mathrm{TTA}}),
+\mathcal M_{5\times5}(Q_{\mathrm{Ens}})\bigr).
+\label{eq:approach_local}
+\end{equation}
+For the FLAIR image, horizontal and vertical Sobel responses \cite{gonzalez2018digital} are combined as
+\begin{equation}
+G=\sqrt{(\operatorname{Sobel}_x X_{\mathrm{FLAIR}})^2+
+(\operatorname{Sobel}_y X_{\mathrm{FLAIR}})^2}.
+\end{equation}
+The gradient feature $z_{13}$ is $G$ divided by its 99th percentile and clipped to $[0,1]$. All contextual features are computed from predictions and MRI intensities; the ground truth is not used at inference.
+
+\section{Learned CAMUF Fusion Model}
+\label{sec:approach_mlp}
+The learned fusion model is a multilayer perceptron with layer widths
+\begin{equation}
+13\longrightarrow32\longrightarrow16\longrightarrow1.
+\label{eq:approach_mlp}
+\end{equation}
+Each hidden linear layer is followed by batch normalization, ReLU, and dropout. The final layer outputs one logit per pixel. A sigmoid is applied during inference to produce a score in $[0,1]$. Features are standardized using a scaler fitted on training features and reused unchanged for validation and testing.
+
+
+Figure~\ref{fig:camuf_features_mlp} groups the thirteen features into calibrated uncertainty, segmentation confidence, prediction disagreement, and spatial and image information. After standardization they pass through two hidden layers that output the error risk.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\textwidth,keepaspectratio]
+    {figures/fig4_2_camuf_features_mlp.png}
+    \caption[CAMUF feature groups and fusion network.]{Feature representation and learned fusion
+    architecture of CAMUF. Thirteen pixelwise features
+    are organized into four groups and standardized
+    before being processed by a multilayer perceptron
+    with layer dimensions $13\rightarrow32\rightarrow
+    16\rightarrow1$. The network produces a logit,
+    which is transformed by a sigmoid function into
+    a pixelwise segmentation-error risk score.}
+    \label{fig:camuf_features_mlp}
+\end{figure}
+
+\subsection{Training Target and Weighted Objective}
+The supervision target is the reference segmentation's binary pixelwise error indicator $E$ in Equation~\ref{eq:approach_error}. The implementation samples training pixels using a class-aware strategy and stores per-sample weights intended to account for the difference between sampled and original error frequencies.
+
+For training examples indexed by $n$, with logit $a_n$, label $e_n$, and weight $w_n$, the weighted binary cross-entropy objective is
+\begin{equation}
+\mathcal L_{\mathrm{risk}}=
+\frac{\sum_{n=1}^{N}w_n\,
+\ell_{\mathrm{BCEWithLogits}}(a_n,e_n)}
+{\sum_{n=1}^{N}w_n},
+\label{eq:approach_weighted_loss}
+\end{equation}
+where
+\begin{equation}
+\ell_{\mathrm{BCEWithLogits}}(a,e)=
+-e\log\sigma(a)-(1-e)\log(1-\sigma(a)).
+\end{equation}
+The per-sample losses are computed with \texttt{BCEWithLogitsLoss} without reduction and then weighted. This is the weighting form of prior correction for case--control sampling \cite{king2001logistic}. It corrects for the sampling, but it does not guarantee that the output scores are calibrated.
+
+\section{Inference and Evaluation Protocol}
+\label{sec:approach_inference}
+Inference needs no annotation. The frozen segmentation models produce mean predictions and uncertainty maps, the isotonic calibrators transform the uncertainty maps, the thirteen features are computed and standardized with the saved scaler, and the MLP outputs the error-risk map.
+
+For evaluation, the risk map is compared with the observed errors on held-out annotated images, using error-detection AUROC and AUPRC, calibration, and the fraction of errors found at a given review budget. On BraTS-Africa all trained components are reused without retraining or recalibration. Splits and settings are given in Chapter~\ref{ch:implementation} and results in Chapter~\ref{ch:evaluation}.
+
+\section{Chapter Summary}
+\label{sec:approach_summary}
+CAMUF estimates pixelwise error risk from calibrated MC Dropout, TTA, and ensemble uncertainty together with prediction confidence, disagreement, and spatial context, using a small supervised MLP.

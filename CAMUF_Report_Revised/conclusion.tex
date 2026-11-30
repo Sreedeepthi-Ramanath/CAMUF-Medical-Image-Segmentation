@@ -1,0 +1,75 @@
+%!TEX root = thesis.tex
+\chapter{Conclusion and Future Work}
+\label{ch:conclusion}
+
+\section{Summary of the Work}
+\label{sec:conclusion_summary}
+
+This practicum studied uncertainty-aware error detection for binary whole-tumor segmentation in multimodal brain MRI. The aim was to identify pixels at which a reference segmentation is likely to be wrong, and to find out whether combining several uncertainty sources ranks those pixels better than any single source. Segmentation quality, error ranking, and probability calibration were evaluated as separate objectives.
+
+The pipeline uses a two-dimensional U-Net with four MRI input channels: FLAIR, T1, contrast-enhanced T1, and T2. MC Dropout, enhanced test-time augmentation, and Deep Ensembles provide three uncertainty scores. The Deep Ensemble mean prediction defines the reference segmentation, and the disagreement between this segmentation and the binary ground truth is the supervised error target. CAMUF therefore estimates the error risk of a fixed reference prediction; it does not modify or correct the tumor segmentation.
+
+CAMUF combines individually calibrated uncertainty scores with reference-confidence, disagreement, boundary, local-context, and image-gradient features. Each uncertainty source is calibrated separately with isotonic regression, and the resulting thirteen-feature representation is passed to a multilayer perceptron. The system was evaluated on saved Adult Glioma experiments and by frozen external validation on BraTS-Africa, with discrimination, precision--recall performance, calibration, and selective-review behavior examined separately.
+
+\section{Main Findings}
+\label{sec:conclusion_findings}
+
+The clearest external result concerns precision--recall performance. On BraTS-Africa, CAMUF reached an AUPRC of 0.3424 against 0.3173 for raw Deep Ensemble uncertainty, a difference of 0.0251 with a 95\% patient-bootstrap interval of [0.0094, 0.0415].
+
+This gain did not extend to the other metrics. CAMUF's AUROC was 0.9809, below the raw ensemble's 0.9871, and its ECE was 0.007979, against 0.000205 for the individually calibrated ensemble score. The word calibrated in CAMUF refers to its source uncertainty scores; the fused output was not shown to be calibrated. The Adult Glioma reliability analysis at 128$\times$128 points the same way: CAMUF overestimated error risk in the dominant low-probability bin and had a higher ECE than the calibrated source methods. At 240$\times$240 the gap was much smaller (ECE 0.000597 against 0.00017--0.00023). Calibration has to be checked after fusion, not inferred from the inputs.
+
+In selective review on BraTS-Africa, CAMUF captured more errors than raw Deep Ensemble uncertainty at review budgets up to 5\% of pixels (21.14\% versus 19.19\% at 0.25\%), but fewer at 10\% (97.23\% versus 98.19\%).
+
+On Adult Glioma, the 240$\times$240 model had higher AUROC and lower ECE than the 128$\times$128 model, while the 128$\times$128 model had higher weighted AUPRC and thresholded F1. The better resolution depends on the evaluation objective and on computational cost, which would need a separate runtime assessment.
+
+In the cumulative logistic-regression feature ablation, the twelve-feature configuration had the highest weighted AUPRC (0.3420); the full thirteen-feature configuration reached 0.3409 but had the lowest log loss. The selected external qualitative examples include both large CAMUF advantages and cases in which ensemble uncertainty ranked errors better.
+
+\section{Answers to the Research Questions}
+\label{sec:conclusion_rq}
+
+\begin{enumerate}
+    \item \textbf{Individual uncertainty estimation.} All three methods rank error pixels far above chance (adult test AUROC 0.989--0.991 at 128$\times$128), but their AUPRC is modest (0.21--0.31) because errors are rare. The Deep Ensemble ranks errors best at 128$\times$128 and also gives the best segmentation; TTA is clearly weakest by AUPRC at 128$\times$128 and on BraTS-Africa, although at 240$\times$240 the three sources are close.
+    \item \textbf{Uncertainty calibration.} Isotonic calibration gives each source a low ECE but, being monotone, barely changes its ranking; on BraTS-Africa it moved AUPRC by less than 0.004 in either direction. Its value in this work is to put the sources on a common scale before fusion, which was not tested against fusion of uncalibrated scores.
+    \item \textbf{Multi-source fusion.} Yes for precision--recall ranking: CAMUF has the highest AUPRC on the adult test set at both resolutions and on BraTS-Africa, where the gain over the Deep Ensemble has a patient-bootstrap interval excluding zero. No for AUROC and, at 128$\times$128, for calibration.
+    \item \textbf{Image resolution.} The 240$\times$240 pipeline segments slightly better and gives higher CAMUF AUROC and lower ECE; the 128$\times$128 pipeline gives higher AUPRC and F1. The two pipelines also differ in architecture and data splits, so the comparison is between pipelines, not resolution alone.
+    \item \textbf{External generalization.} With every component frozen, CAMUF kept its AUPRC advantage on BraTS-Africa (0.3424 against 0.3173), while its AUROC and calibration were again worse than those of the single sources.
+\end{enumerate}
+
+\section{Limitations}
+\label{sec:conclusion_limitations}
+
+The work is limited to retrospective research datasets, two-dimensional processing, and binary whole-tumor segmentation. It says nothing about individual tumor subregions, other pathologies, or prospective clinical data. Frozen evaluation on BraTS-Africa tests transfer to one external cohort only and cannot show that the method generalizes across scanners, institutions, acquisition protocols, or patient populations.
+
+The saved experiments were evaluated in different ways: some on sampled pixels, some as population-weighted estimates, some from calibration histograms, and some as final-test summaries. Values from separately saved summaries are not interchangeable, even when they differ only slightly. Pixels within a patient are correlated, so pixel counts overstate the number of independent observations. Patient-bootstrap intervals exist for the external AUPRC comparison, but not for the other metrics or for the selective-review operating points.
+
+At 128$\times$128, the U-Nets were early-stopped on the same calibration patients that were later used to fit the calibrators and train the CAMUF MLP. Errors on that cohort may therefore be less representative of unseen data, which could contribute to the gap between the MLP's validation ECE (0.000664) and its test ECE (0.007595).
+
+The feature ablation uses cumulative subsets and a logistic-regression classifier, so its findings depend on the order in which the groups are added.
+
+The single-method comparison is not matched for inference budget: MC Dropout averages 30 stochastic passes, TTA six predictions, and the Deep Ensemble three members. Part of the difference between the single methods, and between their contributions to CAMUF, may come from these sample counts.
+
+Uncertainty estimation adds inference and storage cost through repeated predictions, augmented inputs, and multiple segmentation models, and accuracy, calibration, latency, and memory use have not yet been compared together. The evaluation does not show clinician time savings, better treatment decisions, or clinical safety.
+
+\section{Future Work}
+\label{sec:conclusion_future}
+
+\subsection{Calibration of the Fusion Output}
+
+The first priority is to calibrate the final fusion output on a dedicated held-out development subset and then evaluate both ranking and calibration on untouched test data. Post-fusion calibration should be compared with the current input-calibration strategy and with calibration-aware training objectives. Reliability diagrams, Brier score, and ECE should be reported together, with attention to class imbalance and bin populations. Any use of labeled target-domain data for recalibration should be reported as a separate adaptation experiment, not as frozen external validation.
+
+\subsection{Stronger Ablation and Statistical Evaluation}
+
+The feature study should be repeated with the final MLP, using both cumulative and leave-one-group-out comparisons. CAMUF should also be compared with simple non-learned controls, such as the equal-weight mean of the calibrated scores, the reference entropy alone, and boundary proximity alone, to show how much of its gain comes from learning. The single uncertainty methods should also be compared at equal numbers of forward passes. Repeated training seeds and patient-level uncertainty intervals would show whether small differences are reproducible. Selective-review estimates should be checked with exhaustive ranking where feasible, or with repeated sampling where computational limits require approximation. Explicit handling of tied scores and clearly separated development, calibration, and test cohorts would also make the results easier to reproduce.
+
+\subsection{Broader Tasks and More Efficient Inference}
+
+The pipeline could be extended to three-dimensional models and tumor-subregion segmentation, and tested on further external cohorts and acquisition conditions. Computational studies should measure the cost of each uncertainty source and compare the full pipeline with reduced-source variants, to show whether the error-ranking gains justify the extra inference and storage.
+
+\subsection{Review-oriented Evaluation}
+
+To judge practical usefulness, pixelwise risk maps should be turned into review proposals at the region, slice, or patient level and evaluated against clinically relevant errors and measured review effort. Reader studies would be needed to find out whether uncertainty-guided review improves correction quality or shortens review time. Such evidence would support workflow claims better than pixel-review coverage alone.
+
+\section{Final Conclusion}
+\label{sec:conclusion_final}
+
+CAMUF combines calibrated uncertainty sources with contextual features to estimate error risk in a fixed brain-tumor segmentation. In frozen external evaluation it gave higher AUPRC than raw ensemble uncertainty, but lower AUROC, a less well calibrated output, and lower error capture at the largest review budget. Ranking errors well and producing reliable probabilities turned out to be separate problems, and each needs its own validation. The next steps are post-fusion calibration, a more reproducible feature evaluation, and review-oriented assessment.

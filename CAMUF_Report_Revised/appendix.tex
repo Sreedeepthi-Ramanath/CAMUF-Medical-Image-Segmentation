@@ -1,0 +1,31 @@
+\appendix
+\chapter{Reproducibility Summary}
+\label{app:reproducibility}
+Table~\ref{tab:app_reproducibility} collects the settings needed to reproduce the reported results and points to where each is described. Model checkpoints, calibrators, scalers, and uncertainty caches are not in the repository because of their size (Section~\ref{sec:impl_reproducibility}).
+
+\begin{table}[!htbp]
+\centering
+\caption{Reproducibility summary.}
+\label{tab:app_reproducibility}
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.22\textwidth} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{0.14\textwidth}}
+\toprule
+\textbf{Item} & \textbf{Setting} & \textbf{Section}\\
+\midrule
+Data and splits & BraTS 2023 Adult Glioma, 1,251 patients split at patient level (seed 42) into 875 training, 125 calibration, and 251 test patients; 87/38 of the calibration patients for feature training and validation; BraTS-Africa Glioma95 (95 patients) for frozen external evaluation & \ref{sec:impl_datasets}\\
+Preprocessing & FLAIR, T1, contrast-enhanced T1, T2; z-score on brain voxels, clipped to $[-5,5]$; only tumor-containing slices; 128$\times$128 (resized) or 240$\times$240 (native) & \ref{sec:impl_preprocess}\\
+Segmentation models & U-Net architectures, optimizer, schedule, early stopping, and ensemble seeds & \ref{sec:impl_unet}, Table~\ref{tab:impl_unet_config}\\
+Uncertainty methods & MC Dropout with 30 passes; TTA with 6 predictions; Deep Ensemble with 3 members & \ref{sec:impl_uncertainty}\\
+Calibration & Isotonic or logistic per source, selected by validation Brier score & \ref{sec:impl_calibration}\\
+CAMUF & 13 features; MLP $13\rightarrow32\rightarrow16\rightarrow1$; risk threshold selected on the feature-validation patients & \ref{sec:impl_camuf_training}, \ref{sec:impl_experiments}\\
+Evaluation & Class-stratified pixel sampling with population weights; frozen external protocol & \ref{sec:impl_experiments}, \ref{sec:impl_external}\\
+Software & Python 3.10.12, PyTorch 2.5.1 (CUDA 12.1), NumPy 2.2.6, SciPy 1.15.3, scikit-learn 1.7.2 & \ref{sec:impl_software}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% Closing report metadata, aligned at the foot of the final page.
+\vfill
+\noindent\rule{\textwidth}{0.4pt}\par
+\noindent{\small Submission: \submissionTime\hfill\url{https://www.uni-wuerzburg.de/}}

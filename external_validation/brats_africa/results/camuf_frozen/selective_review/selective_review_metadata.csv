@@ -1,0 +1,2 @@
+dataset,patients,slices,total_pixels,total_errors,error_prevalence,sampling_per_class_per_slice,random_seed,common_error_target
+BraTS-Africa Glioma95,95,7058,115638272,628675,0.005436565153792682,200,42,Deep Ensemble segmentation error

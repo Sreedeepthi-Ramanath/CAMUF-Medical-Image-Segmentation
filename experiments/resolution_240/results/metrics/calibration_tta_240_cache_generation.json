@@ -1,0 +1,20 @@
+{
+  "method": "Enhanced TTA",
+  "resolution": 240,
+  "tta_predictions_per_slice": 6,
+  "transforms": [
+    "original",
+    "hflip",
+    "bright_1.05",
+    "dark_0.95",
+    "noise_1",
+    "noise_2"
+  ],
+  "noise_std": 0.03,
+  "test_patients": 125,
+  "expected_test_slices": 8018,
+  "cache_files": 8018,
+  "newly_saved": 0,
+  "skipped_existing": 8018,
+  "runtime_minutes": 2.083053727944692
+}

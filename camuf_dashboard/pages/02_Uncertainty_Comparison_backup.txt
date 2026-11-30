@@ -1,0 +1,723 @@
+
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+import streamlit as st
+from matplotlib.colors import ListedColormap
+
+from utils.config import (
+    IMAGE_DIR,
+    MC_DROPOUT_CACHE_DIR,
+    TTA_CACHE_DIR,
+    DEEP_ENSEMBLE_CACHE_DIR,
+    CAMUF_TEST_CACHE_DIR,
+)
+
+from utils.uncertainty_loader import (
+    discover_common_cache_files,
+    load_npz_dictionary,
+    robust_display_limit,
+)
+
+
+# ============================================================
+# PAGE CONFIGURATION
+# ============================================================
+
+
+
+st.title("🧠 Uncertainty Comparison")
+
+st.write(
+    "Explore brain tumor segmentation and compare pixel-level "
+    "uncertainty estimates from MC Dropout, Enhanced TTA, "
+    "Deep Ensemble, and CAMUF."
+)
+
+
+# ============================================================
+# CONSTANTS
+# ============================================================
+
+CAMUF_THRESHOLD = 0.2680234113712375
+
+CACHE_DIRS = {
+    "MC Dropout": MC_DROPOUT_CACHE_DIR,
+    "Enhanced TTA": TTA_CACHE_DIR,
+    "Deep Ensemble": DEEP_ENSEMBLE_CACHE_DIR,
+    "CAMUF": CAMUF_TEST_CACHE_DIR,
+}
+
+
+# ============================================================
+# HELPER FUNCTIONS
+# ============================================================
+
+@st.cache_data(show_spinner=False)
+def find_informative_slice(patient_id, filenames):
+    """
+    Recommend the slice with the most segmentation errors
+    for the selected patient.
+
+    This affects visualization only, not evaluation.
+    """
+    best_filename = filenames[0]
+    max_errors = -1
+
+    for filename in filenames:
+        path = CAMUF_TEST_CACHE_DIR / filename
+
+        with np.load(path, allow_pickle=False) as data:
+            error_count = int(
+                np.count_nonzero(data["error_target"])
+            )
+
+        if error_count > max_errors:
+            max_errors = error_count
+            best_filename = filename
+
+    return best_filename
+
+
+def calculate_dice(prediction, target):
+    """
+    Binary segmentation Dice for a single slice.
+    """
+    prediction = np.asarray(prediction).astype(bool)
+    target = np.asarray(target).astype(bool)
+
+    intersection = np.logical_and(
+        prediction, target
+    ).sum()
+
+    denominator = prediction.sum() + target.sum()
+
+    if denominator == 0:
+        return 1.0
+
+    return float(
+        2.0 * intersection / denominator
+    )
+
+
+def load_mri(source_filename, modality_index):
+    """
+    Load the processed four-channel MRI corresponding
+    to the selected cached slice.
+    """
+    source_filename = str(
+        np.asarray(source_filename).item()
+    )
+
+    image_filename = Path(
+        source_filename
+    ).with_suffix(".npy").name
+
+    image_path = IMAGE_DIR / image_filename
+
+    if not image_path.exists():
+        return None, image_path
+
+    image = np.load(image_path)
+
+    if image.ndim != 3:
+        raise ValueError(
+            f"Unexpected MRI shape: {image.shape}"
+        )
+
+    if image.shape[0] == 4:
+        selected_image = image[modality_index]
+
+    elif image.shape[-1] == 4:
+        selected_image = image[..., modality_index]
+
+    else:
+        raise ValueError(
+            f"Cannot identify modality axis: {image.shape}"
+        )
+
+    return np.squeeze(selected_image), image_path
+
+
+def display_image(
+    ax,
+    image,
+    title,
+    cmap="gray",
+    vmin=None,
+    vmax=None,
+):
+    ax.imshow(
+        image,
+        cmap=cmap,
+        vmin=vmin,
+        vmax=vmax,
+        interpolation="nearest",
+    )
+
+    ax.set_title(
+        title,
+        fontsize=11,
+        fontweight="bold",
+    )
+
+    ax.axis("off")
+
+
+def draw_uncertainty(
+    ax,
+    uncertainty,
+    title,
+    is_camuf=False,
+):
+    """
+    Baseline uncertainty maps use a percentile-based
+    display scale.
+
+    CAMUF uses its true probability scale [0, 1].
+    """
+    if is_camuf:
+        vmax = 1.0
+    else:
+        vmax = robust_display_limit(
+            uncertainty,
+            percentile=99.5,
+        )
+
+    im = ax.imshow(
+        uncertainty,
+        cmap="inferno",
+        vmin=0,
+        vmax=vmax,
+        interpolation="nearest",
+    )
+
+    ax.set_title(
+        title,
+        fontsize=11,
+        fontweight="bold",
+    )
+
+    ax.axis("off")
+
+    return im
+
+
+# ============================================================
+# 1. DISCOVER COMMON CACHED SLICES
+# ============================================================
+
+patient_files = discover_common_cache_files(
+    CACHE_DIRS
+)
+
+if not patient_files:
+    st.error(
+        "No common cached slices found across all four methods. "
+        "Please check the cache directories."
+    )
+    st.stop()
+
+
+# ============================================================
+# 2. PATIENT, SLICE AND MODALITY SELECTION
+# ============================================================
+
+st.subheader("Select MRI Data")
+
+col1, col2, col3 = st.columns(3)
+
+with col1:
+    patient_id = st.selectbox(
+        "BraTS patient",
+        options=list(patient_files.keys()),
+    )
+
+available_files = patient_files[patient_id]
+
+recommended_filename = find_informative_slice(
+    patient_id,
+    tuple(available_files),
+)
+
+with col2:
+    selected_filename = st.selectbox(
+        "MRI slice",
+        options=available_files,
+        index=available_files.index(
+            recommended_filename
+        ),
+        format_func=lambda filename: (
+            filename.split("_slice_")[-1]
+            .replace(".npz", "")
+        ),
+        key=f"slice_{patient_id}",
+    )
+
+with col3:
+    modality_index = st.selectbox(
+        "MRI modality",
+        options=[0, 1, 2, 3],
+        format_func=lambda index: f"Channel {index}",
+    )
+
+st.caption(
+    "The default slice is selected by the number of "
+    "reference segmentation errors. You can manually "
+    "choose any other slice. MRI channels remain numbered "
+    "until modality ordering is verified."
+)
+
+
+# ============================================================
+# 3. LOAD ALL CACHED OUTPUTS
+# ============================================================
+
+mc_data = load_npz_dictionary(
+    MC_DROPOUT_CACHE_DIR / selected_filename
+)
+
+tta_data = load_npz_dictionary(
+    TTA_CACHE_DIR / selected_filename
+)
+
+de_data = load_npz_dictionary(
+    DEEP_ENSEMBLE_CACHE_DIR / selected_filename
+)
+
+camuf_data = load_npz_dictionary(
+    CAMUF_TEST_CACHE_DIR / selected_filename
+)
+
+
+# ============================================================
+# 4. EXTRACT GROUND TRUTH AND PREDICTIONS
+# ============================================================
+
+ground_truth = np.squeeze(
+    camuf_data["ground_truth"]
+).astype(bool)
+
+reference_prediction = np.squeeze(
+    camuf_data["reference_prediction"]
+).astype(bool)
+
+mc_uncertainty = np.squeeze(
+    mc_data["uncertainty"]
+)
+
+tta_uncertainty = np.squeeze(
+    tta_data["uncertainty"]
+)
+
+de_uncertainty = np.squeeze(
+    de_data["uncertainty"]
+)
+
+camuf_probability = np.squeeze(
+    camuf_data["camuf_probability"]
+)
+
+actual_error = (
+    reference_prediction != ground_truth
+)
+
+if not np.array_equal(
+    actual_error,
+    np.squeeze(camuf_data["error_target"]).astype(bool),
+):
+    st.error(
+        "CAMUF error target does not match the reference "
+        "segmentation error. Please verify cache alignment."
+    )
+    st.stop()
+
+
+# ============================================================
+# 5. LOAD THE SELECTED MRI MODALITY
+# ============================================================
+
+source_filename = camuf_data.get(
+    "source_filename",
+    selected_filename,
+)
+
+input_mri, image_path = load_mri(
+    source_filename,
+    modality_index,
+)
+
+if input_mri is None:
+    st.warning(
+        f"MRI image not found: {image_path.name}"
+    )
+
+expected_shape = ground_truth.shape
+
+for name, array in {
+    "Reference prediction": reference_prediction,
+    "MC Dropout": mc_uncertainty,
+    "Enhanced TTA": tta_uncertainty,
+    "Deep Ensemble": de_uncertainty,
+    "CAMUF": camuf_probability,
+}.items():
+    if array.shape != expected_shape:
+        st.error(
+            f"{name} shape {array.shape} does not "
+            f"match ground truth {expected_shape}."
+        )
+        st.stop()
+
+if input_mri is not None and input_mri.shape != expected_shape:
+    st.error(
+        f"MRI shape {input_mri.shape} does not "
+        f"match ground truth {expected_shape}."
+    )
+    st.stop()
+
+
+# ============================================================
+# 6. SEGMENTATION AND UNCERTAINTY VISUALIZATION
+# ============================================================
+
+st.subheader("Segmentation and Uncertainty Maps")
+
+fig, axes = plt.subplots(
+    2,
+    4,
+    figsize=(17, 8),
+    constrained_layout=True,
+)
+
+if input_mri is not None:
+    display_image(
+        axes[0, 0],
+        input_mri,
+        "Input MRI",
+    )
+else:
+    axes[0, 0].text(
+        0.5,
+        0.5,
+        "MRI unavailable",
+        ha="center",
+        va="center",
+    )
+    axes[0, 0].axis("off")
+
+display_image(
+    axes[0, 1],
+    ground_truth,
+    "Ground Truth",
+)
+
+display_image(
+    axes[0, 2],
+    reference_prediction,
+    "Deep Ensemble Prediction",
+)
+
+display_image(
+    axes[0, 3],
+    actual_error,
+    "Actual Segmentation Error",
+)
+
+uncertainty_maps = [
+    ("MC Dropout", mc_uncertainty),
+    ("Enhanced TTA", tta_uncertainty),
+    ("Deep Ensemble", de_uncertainty),
+    ("CAMUF", camuf_probability),
+]
+
+for ax, (name, uncertainty) in zip(
+    axes[1],
+    uncertainty_maps,
+):
+    draw_uncertainty(
+        ax,
+        uncertainty,
+        name,
+        is_camuf=(name == "CAMUF"),
+    )
+
+st.pyplot(fig)
+plt.close(fig)
+
+st.caption(
+    "All four uncertainty methods are compared against "
+    "the same Deep Ensemble reference segmentation-error "
+    "target. Baseline heatmaps use method-specific "
+    "percentile-based display scales. CAMUF uses a fixed "
+    "0–1 probability scale. Therefore, heatmap colors "
+    "should not be compared numerically across methods."
+)
+
+
+# ============================================================
+# 7. CONTROLLED DATASET-LEVEL EVALUATION
+# ============================================================
+
+st.subheader("Controlled Evaluation Results")
+
+metrics_df = pd.DataFrame({
+    "Method": [
+        "MC Dropout",
+        "Enhanced TTA",
+        "Deep Ensemble",
+        "CAMUF",
+    ],
+    "AUROC ↑": [
+        0.98996532,
+        0.98923065,
+        0.99133341,
+        0.98152506,
+    ],
+    "AUPRC ↑": [
+        0.28791755,
+        0.18800637,
+        0.30981070,
+        0.32513532,
+    ],
+    "UCM ↓": [
+        0.1889,
+        0.2468,
+        0.2569,
+        0.0389,
+    ],
+    "U-E ↑": [
+        0.394589,
+        0.332488,
+        0.409663,
+        0.404513,
+    ],
+})
+
+st.dataframe(
+    metrics_df,
+    hide_index=True,
+    use_container_width=True,
+    column_config={
+        "AUROC ↑": st.column_config.NumberColumn(
+            "AUROC ↑",
+            format="%.4f",
+        ),
+        "AUPRC ↑": st.column_config.NumberColumn(
+            "AUPRC ↑",
+            format="%.4f",
+        ),
+        "UCM ↓": st.column_config.NumberColumn(
+            "UCM ↓",
+            format="%.4f",
+        ),
+        "U-E ↑": st.column_config.NumberColumn(
+            "U-E ↑",
+            format="%.4f",
+        ),
+    },
+)
+
+st.caption(
+    "Dataset-level results: Adult BraTS 2023, "
+    "16,434 test slices, 269,254,656 pixels. "
+    "All four methods use the same reference "
+    "segmentation-error target. These values do not "
+    "change with the selected patient or slice."
+)
+
+st.info(
+    "CAMUF achieved the highest AUPRC (0.3251) and "
+    "lowest UCM (0.0389). Deep Ensemble achieved "
+    "the highest AUROC (0.9913) and slightly higher "
+    "U-E (0.4097 versus 0.4045)."
+)
+
+
+# ============================================================
+# 8. SELECTED-SLICE METRICS
+# ============================================================
+
+st.subheader("Selected Slice Information")
+
+reference_dice = calculate_dice(
+    reference_prediction,
+    ground_truth,
+)
+
+total_pixels = int(ground_truth.size)
+error_pixels = int(actual_error.sum())
+
+col1, col2, col3, col4 = st.columns(4)
+
+col1.metric(
+    "Patient",
+    patient_id,
+)
+
+col2.metric(
+    "Deep Ensemble Dice",
+    f"{reference_dice:.4f}",
+)
+
+col3.metric(
+    "Error pixels",
+    f"{error_pixels:,}",
+)
+
+col4.metric(
+    "Error prevalence",
+    f"{100 * error_pixels / total_pixels:.3f}%",
+)
+
+st.caption(
+    "Dice shown here is calculated for the selected "
+    "Deep Ensemble segmentation slice. CAMUF does not "
+    "produce an independent segmentation mask or Dice score."
+)
+
+
+# ============================================================
+# 9. CAMUF SELECTIVE REVIEW
+# ============================================================
+
+st.subheader("CAMUF Selective Review")
+
+st.write(
+    "CAMUF estimates which pixels are most likely to "
+    "contain segmentation errors. The following comparison "
+    "uses the frozen validation-selected threshold."
+)
+
+flagged_pixels = (
+    camuf_probability >= CAMUF_THRESHOLD
+)
+
+true_positive_flags = np.logical_and(
+    flagged_pixels,
+    actual_error,
+)
+
+false_positive_flags = np.logical_and(
+    flagged_pixels,
+    ~actual_error,
+)
+
+missed_errors = np.logical_and(
+    ~flagged_pixels,
+    actual_error,
+)
+
+fig_review, review_axes = plt.subplots(
+    1,
+    4,
+    figsize=(16, 4),
+    constrained_layout=True,
+)
+
+review_maps = [
+    ("Actual Errors", actual_error),
+    ("CAMUF Flagged Pixels", flagged_pixels),
+    ("Correctly Flagged Errors", true_positive_flags),
+    ("Missed Errors", missed_errors),
+]
+
+for ax, (title, mask) in zip(
+    review_axes,
+    review_maps,
+):
+    display_image(
+        ax,
+        mask,
+        title,
+    )
+
+st.pyplot(fig_review)
+plt.close(fig_review)
+
+tp = int(true_positive_flags.sum())
+fp = int(false_positive_flags.sum())
+fn = int(missed_errors.sum())
+
+flagged_count = int(flagged_pixels.sum())
+
+precision = (
+    tp / (tp + fp)
+    if tp + fp > 0
+    else 0.0
+)
+
+recall = (
+    tp / (tp + fn)
+    if tp + fn > 0
+    else 0.0
+)
+
+review_cols = st.columns(4)
+
+review_cols[0].metric(
+    "Flagged pixels",
+    f"{flagged_count:,}",
+)
+
+review_cols[1].metric(
+    "Correctly flagged",
+    f"{tp:,}",
+)
+
+review_cols[2].metric(
+    "Precision",
+    f"{precision:.3f}",
+)
+
+review_cols[3].metric(
+    "Recall",
+    f"{recall:.3f}",
+)
+
+st.caption(
+    f"CAMUF threshold = {CAMUF_THRESHOLD:.4f}. "
+    "This is a selective-review research demonstration, "
+    "not an automatic correction of the segmentation "
+    "or a clinically validated decision system. "
+    "Precision and recall above are specific to the "
+    "selected slice."
+)
+
+
+# ============================================================
+# 10. DATASET INFORMATION
+# ============================================================
+
+with st.expander("Dataset and evaluation information"):
+    st.markdown(
+        """
+        **Dataset:** Adult BraTS 2023
+
+        **Input:** Four MRI modalities (T1, T1ce, T2, FLAIR)
+
+        **Image resolution:** 128 × 128
+
+        **Segmentation target:** Binary tumor mask
+
+        **Reference segmentation:** Deep Ensemble
+        mean prediction thresholded at 0.5
+
+        **Test samples:** 16,434 slices
+
+        **Total evaluated pixels:** 269,254,656
+
+        **Segmentation-error prevalence:** 0.3123%
+
+        **Uncertainty estimation methods:**
+        MC Dropout, Enhanced TTA, Deep Ensemble
+
+        **CAMUF:** Learned fusion of calibrated uncertainty,
+        prediction information, disagreement, and contextual
+        features to estimate pixel-level segmentation errors.
+
+        **Evaluation note:** Dataset-level metrics use the
+        frozen controlled evaluation pipeline.
+        """
+    )

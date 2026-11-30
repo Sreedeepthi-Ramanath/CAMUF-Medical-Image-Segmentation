@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="870" viewBox="0 0 1000 870"><rect width="1000" height="870" fill="white"/>
+<polyline points="500,100 500,125 175,125 175,155" fill="none" stroke="#60778B" stroke-width="1.8"/>
+<polygon points="175,155 170.75172512839106,147.06576023709542 179.24827487160894,147.06576023709542" fill="#60778B"/>
+<polyline points="500,100 500,155" fill="none" stroke="#60778B" stroke-width="1.8"/>
+<polygon points="500,155 495.75172512839106,147.06576023709542 504.24827487160894,147.06576023709542" fill="#60778B"/>
+<polyline points="500,100 500,125 825,125 825,155" fill="none" stroke="#60778B" stroke-width="1.8"/>
+<polygon points="825,155 820.7517251283911,147.06576023709542 829.2482748716089,147.06576023709542" fill="#60778B"/>
+<polyline points="175,265 175,300 325,300 325,345" fill="none" stroke="#60778B" stroke-width="1.8"/>
+<polygon points="325,345 320.75172512839106,337.06576023709545 329.24827487160894,337.06576023709545" fill="#60778B"/>
+<polyline points="500,265 500,300 325,300 325,345" fill="none" stroke="#60778B" stroke-width="1.8"/>
+<polygon points="325,345 320.75172512839106,337.06576023709545 329.24827487160894,337.06576023709545" fill="#60778B"/>
+<polyline points="760,265 760,300 325,300 325,345" fill="none" stroke="#60778B" stroke-width="1.8"/>
+<polygon points="325,345 320.75172512839106,337.06576023709545 329.24827487160894,337.06576023709545" fill="#60778B"/>
+<polyline points="875,265 875,345" fill="none" stroke="#60778B" stroke-width="1.8"/>
+<polygon points="875,345 870.7517251283911,337.06576023709545 879.2482748716089,337.06576023709545" fill="#60778B"/>
+<polyline points="325,445 325,510" fill="none" stroke="#60778B" stroke-width="1.8"/>
+<polygon points="325,510 320.75172512839106,502.06576023709545 329.24827487160894,502.06576023709545" fill="#60778B"/>
+<polyline points="825,445 825,480 690,480 690,510" fill="none" stroke="#60778B" stroke-width="1.8"/>
+<polygon points="690,510 685.7517251283911,502.06576023709545 694.2482748716089,502.06576023709545" fill="#60778B"/>
+<polyline points="500,645 500,670 340,670 340,700" fill="none" stroke="#60778B" stroke-width="1.8"/>
+<polygon points="340,700 335.75172512839106,692.0657602370954 344.24827487160894,692.0657602370954" fill="#60778B"/>
+<polyline points="560,747.5 655,747.5" fill="none" stroke="#60778B" stroke-width="1.8"/>
+<polygon points="655,747.5 647.0657602370954,751.7482748716089 647.0657602370954,743.2517251283911" fill="#60778B"/>
+<rect x="200" y="15" width="600" height="85" rx="12" fill="#EAF1F8" stroke="#42698F" stroke-width="1.6"/>
+<text x="500.0" y="43" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="19" font-weight="bold" fill="#17324D">Multimodal MRI and preprocessing</text>
+<text x="500.0" y="68" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="16" font-weight="normal" fill="#17324D">FLAIR, T1, T1ce, T2; normalize and prepare 2D slices</text>
+<rect x="30" y="155" width="290" height="110" rx="12" fill="#EEF5F2" stroke="#588677" stroke-width="1.6"/>
+<text x="175.0" y="183" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="19" font-weight="bold" fill="#17324D">MC Dropout</text>
+<text x="175.0" y="208" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="16" font-weight="normal" fill="#17324D">One U-Net; stochastic passes</text>
+<text x="175.0" y="229" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="16" font-weight="normal" fill="#17324D">Mean prediction and variance</text>
+<rect x="355" y="155" width="290" height="110" rx="12" fill="#EEF5F2" stroke="#588677" stroke-width="1.6"/>
+<text x="500.0" y="183" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="19" font-weight="bold" fill="#17324D">Enhanced TTA</text>
+<text x="500.0" y="208" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="16" font-weight="normal" fill="#17324D">One U-Net; input perturbations</text>
+<text x="500.0" y="229" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="16" font-weight="normal" fill="#17324D">Align outputs; mean and variance</text>
+<rect x="680" y="155" width="290" height="110" rx="12" fill="#EEF5F2" stroke="#588677" stroke-width="1.6"/>
+<text x="825.0" y="183" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="19" font-weight="bold" fill="#17324D">Deep Ensemble</text>
+<text x="825.0" y="208" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="16" font-weight="normal" fill="#17324D">Three separately trained U-Nets</text>
+<text x="825.0" y="229" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="16" font-weight="normal" fill="#17324D">Mean prediction and variance</text>
+<rect x="30" y="345" width="590" height="100" rx="12" fill="#F4EFF8" stroke="#8C77A2" stroke-width="1.6"/>
+<text x="325.0" y="373" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="19" font-weight="bold" fill="#17324D">Source-wise isotonic calibration</text>
+<text x="325.0" y="398" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="16" font-weight="normal" fill="#17324D">One fitted mapping for each raw uncertainty map</text>
+<text x="325.0" y="419" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="16" font-weight="normal" fill="#17324D">Produces three calibrated error-related scores</text>
+<rect x="680" y="345" width="290" height="100" rx="12" fill="#EAF1F8" stroke="#42698F" stroke-width="1.6"/>
+<text x="825.0" y="373" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="19" font-weight="bold" fill="#17324D">Reference segmentation</text>
+<text x="825.0" y="398" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="16" font-weight="normal" fill="#17324D">Ensemble mean probability</text>
+<text x="825.0" y="419" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="16" font-weight="normal" fill="#17324D">Binary mask: threshold 0.5</text>
+<rect x="180" y="510" width="640" height="135" rx="12" fill="#F8F4EA" stroke="#A18B54" stroke-width="1.6"/>
+<text x="500.0" y="538" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="19" font-weight="bold" fill="#17324D">13 pixelwise features</text>
+<text x="500.0" y="563" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="16" font-weight="normal" fill="#17324D">From calibrated maps, mean predictions, and FLAIR</text>
+<text x="500.0" y="584" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="16" font-weight="normal" fill="#17324D">3 calibrated scores + 3 confidence features</text>
+<text x="500.0" y="605" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="16" font-weight="normal" fill="#17324D">2 disagreement + 2 spatial / image features</text>
+<text x="500.0" y="626" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="16" font-weight="normal" fill="#17324D">3 local means (5 x 5 neighborhoods)</text>
+<rect x="120" y="700" width="440" height="95" rx="12" fill="#E9F3F5" stroke="#4D8892" stroke-width="1.6"/>
+<text x="340.0" y="728" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="19" font-weight="bold" fill="#17324D">Feature scaling and MLP</text>
+<text x="340.0" y="753" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="16" font-weight="normal" fill="#17324D">Saved training scaler; 13 -&gt; 32 -&gt; 16 -&gt; 1</text>
+<text x="340.0" y="774" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="16" font-weight="normal" fill="#17324D">Sigmoid produces one score per pixel</text>
+<rect x="655" y="700" width="315" height="95" rx="12" fill="#E9F3F5" stroke="#4D8892" stroke-width="1.6"/>
+<text x="812.5" y="728" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="19" font-weight="bold" fill="#17324D">CAMUF error-risk map</text>
+<text x="812.5" y="753" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="16" font-weight="normal" fill="#17324D">Reshape pixel scores to H x W</text>
+<text x="812.5" y="774" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="16" font-weight="normal" fill="#17324D">Reference mask remains unchanged</text>
+<text x="165.0" y="330" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="17" font-weight="normal" fill="#42566A">Raw uncertainty maps</text>
+<text x="765.0" y="330" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="16" font-weight="normal" fill="#42566A">Mean prediction</text>
+<text x="500.0" y="834" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="18" font-weight="normal" fill="#42566A">Ground truth supplies training / evaluation labels; no ground-truth mask is needed at inference.</text>
+</svg>

@@ -1,0 +1,14 @@
+BraTS-PEDs External Segmentation Evaluation
+Frozen Adult BraTS 2023 multimodal U-Net
+
+Patients: 30
+Slices: 1534
+Threshold: 0.5
+
+Patient Dice mean: 0.26422007419168947
+Patient Dice SD: 0.20173177711784834
+Patient Dice median: 0.18315155059099197
+Patient Dice Q1: 0.10061694122850895
+Patient Dice Q3: 0.41922610253095627
+Global pooled Dice: 0.27930426597595215
+Runtime seconds: 6.42024827003479

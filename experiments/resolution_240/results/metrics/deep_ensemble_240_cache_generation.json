@@ -1,0 +1,18 @@
+{
+  "method": "Deep Ensemble",
+  "resolution": 240,
+  "ensemble_members": 3,
+  "checkpoints": [
+    "unet_240_best.pth",
+    "unet_240_ensemble_seed123.pth",
+    "unet_240_ensemble_seed999.pth"
+  ],
+  "test_patients": 251,
+  "expected_test_slices": 16434,
+  "cache_files": 16434,
+  "newly_saved": 16434,
+  "skipped_existing": 0,
+  "batch_size": 4,
+  "runtime_minutes": 12.045671447118123,
+  "uncertainty_definition": "Pixel-wise variance across three independently trained U-Net probability maps."
+}

@@ -1,0 +1,24 @@
+{
+  "resolution": 240,
+  "modalities": [
+    "FLAIR",
+    "T1",
+    "T1ce",
+    "T2"
+  ],
+  "in_channels": 4,
+  "batch_size": 4,
+  "learning_rate": 0.0001,
+  "epochs": 1,
+  "dropout": 0.2,
+  "seed": 42,
+  "validation_fraction": 0.1,
+  "number_original_train_patients": 875,
+  "number_training_patients": 20,
+  "number_validation_patients": 5,
+  "number_training_slices": 1227,
+  "number_validation_slices": 332,
+  "best_validation_dice": 0.49795074058494654,
+  "total_training_minutes": 0.2021478811899821,
+  "smoke_test": true
+}

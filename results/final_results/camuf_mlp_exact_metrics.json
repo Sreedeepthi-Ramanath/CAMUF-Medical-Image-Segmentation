@@ -1,0 +1,11 @@
+{
+  "method": "CAMUF-MLP",
+  "evaluation_scope": "all pixels from untouched test cohort",
+  "test_slice_count": 16434,
+  "total_pixels": 269254656,
+  "total_error_pixels": 841010,
+  "true_error_rate": 0.0031234743067915603,
+  "exact_auroc": 0.9815249295333057,
+  "exact_auprc": 0.32513673180031066,
+  "elapsed_minutes": 5.856299638748169
+}

@@ -1,0 +1,8 @@
+{
+    "expected_slices": 8018,
+    "mc_cached": 8018,
+    "tta_cached": 8018,
+    "ensemble_cached": 8018,
+    "failed_files": [],
+    "elapsed_minutes": 20.56242634455363
+}

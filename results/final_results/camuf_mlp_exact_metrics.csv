@@ -1,0 +1,2 @@
+method,evaluation_scope,test_slice_count,total_pixels,total_error_pixels,true_error_rate,exact_auroc,exact_auprc,elapsed_minutes
+CAMUF-MLP,all pixels from untouched test cohort,16434,269254656,841010,0.0031234743067915603,0.9815249295333057,0.32513673180031066,5.856299638748169

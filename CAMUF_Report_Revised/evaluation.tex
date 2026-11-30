@@ -1,0 +1,269 @@
+%!TEX root = thesis.tex
+\chapter{Evaluation and Results}
+\label{ch:evaluation}
+
+All numbers in this chapter are taken from the result files of the CAMUF experiments. Segmentation accuracy and error detection are reported separately, because a high Dice score says nothing about the quality of an uncertainty map. Discrimination, precision--recall performance, and calibration are also reported separately, since they measure different properties of a risk estimator.
+
+\section{Evaluation Questions and Metrics}
+\label{sec:eval_metrics}
+The chapter follows the five research questions of Section~\ref{sec:intro_objectives}: how well the individual uncertainty methods identify segmentation errors, what calibration changes, whether fusion ranks errors better than the individual sources, how the two image resolutions compare, and whether performance carries over to BraTS-Africa without adaptation. We report segmentation Dice where available, pixelwise error-detection area under the receiver operating characteristic curve (AUROC), area under the precision--recall curve (AUPRC), Brier score \cite{brier1950verification}, expected calibration error (ECE) \cite{naeini2015obtaining,guo2017calibration}, and thresholded error-detection precision, recall, and F1. AUPRC matters most here because segmentation errors are rare among all evaluated pixels \cite{saito2015precision}. The evaluation scripts differ in how they sample and weight pixels, and this affects the AUROC and AUPRC values, so the protocol is stated with each result.
+
+\section{Segmentation Backbone Results}
+\label{sec:eval_segmentation}
+Table~\ref{tab:eval_individual} gives the mean slice Dice of the segmentation produced alongside each uncertainty method on the 16,434 adult test slices, at both resolutions. The Deep Ensemble gives the best segmentation at both resolutions, and the 240$\times$240 models score about one point higher than the 128$\times$128 models. The two resolutions are scored on masks of different size, so this difference reflects the full pipeline, not resolution alone. Dice describes the segmentation, not the quality of any uncertainty map.
+
+\begin{table}[!htbp]
+\centering
+\caption{Mean slice Dice of each method's mean prediction on the 251 adult test patients (16,434 tumor-containing slices).}
+\label{tab:eval_individual}
+\begin{tabular}{lrr}
+\toprule
+\textbf{Method} & \textbf{128$\times$128} & \textbf{240$\times$240}\\
+\midrule
+MC Dropout & 0.8437 & 0.8556\\
+TTA & 0.8470 & 0.8570\\
+Deep Ensemble & 0.8491 & 0.8596\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Learned CAMUF: Resolution Comparison}
+\label{sec:eval_resolution}
+The final-test summaries for the learned CAMUF MLP cover 251 patients and 16,434 slices at each resolution: 269,254,656 pixels at 128$\times$128 and 946,598,400 pixels at 240$\times$240. The higher resolution gives higher AUROC and lower ECE; the lower resolution gives higher weighted AUPRC and thresholded F1. Neither resolution is better on every metric.
+
+\begin{table}[!htbp]
+\centering
+\caption{Final-test results of the learned CAMUF MLP at two resolutions.}
+\label{tab:eval_resolution}
+\small
+\begin{tabular}{lrr}
+\toprule
+\textbf{Metric} & \textbf{128$\times$128} & \textbf{240$\times$240}\\
+\midrule
+Test patients & 251 & 251\\
+Test slices & 16,434 & 16,434\\
+Error prevalence (\%) & 0.3123 & 0.3226\\
+AUROC & 0.9816 & 0.9889\\
+Weighted AUPRC & 0.3301 & 0.3173\\
+Brier score & 0.002460 & 0.002514\\
+ECE & 0.007595 & 0.000597\\
+Selected risk threshold & 0.2680 & 0.3031\\
+Error-detection precision & 0.3809 & 0.3745\\
+Error-detection recall & 0.4384 & 0.4202\\
+Error-detection F1 & 0.4076 & 0.3961\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Learned CAMUF versus Single Sources on the Adult Test Set}
+\label{sec:eval_adult_test}
+Table~\ref{tab:eval_adult_test} compares CAMUF with the three calibrated single sources on the 251 adult test patients. At 128$\times$128 all four scores are evaluated on every test pixel (269,254,656) against the same Deep Ensemble error target, with curves built from 20,000 probability bins. CAMUF has the highest AUPRC (0.3251, against 0.3065 for the Deep Ensemble) and the lowest AUROC (0.9818, against 0.9906). This binned value of 0.3251 differs from the 0.3301 in Table~\ref{tab:eval_resolution}, which comes from class-stratified weighted samples.
+
+At 240$\times$240 the single-source values come from a separate script that scores each method against the errors of its own mean prediction, on weighted pixel samples, while CAMUF is scored against the Deep Ensemble error. The columns are therefore less strictly comparable. The pattern is the same: CAMUF has the highest AUPRC (0.3173, against 0.3048 for calibrated MC Dropout) but not the highest AUROC.
+
+\begin{table}[!htbp]
+\centering
+\caption[Adult test comparison of CAMUF and the calibrated single sources.]{Error-detection performance of CAMUF and the calibrated single sources on the adult test set. At 128$\times$128 all methods share the Deep Ensemble error target and all test pixels are used; at 240$\times$240 each single source is scored against its own error target on weighted pixel samples. No confidence intervals are available for these values.}
+\label{tab:eval_adult_test}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+& \multicolumn{2}{c}{\textbf{128$\times$128}} & \multicolumn{2}{c}{\textbf{240$\times$240}}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+\textbf{Method} & \textbf{AUROC} & \textbf{AUPRC} & \textbf{AUROC} & \textbf{AUPRC}\\
+\midrule
+MC Dropout, calibrated & 0.9889 & 0.2862 & 0.9885 & 0.3048\\
+TTA, calibrated & 0.9886 & 0.2083 & 0.9902 & 0.3040\\
+Deep Ensemble, calibrated & 0.9906 & 0.3065 & 0.9901 & 0.2923\\
+CAMUF & 0.9818 & 0.3251 & 0.9889 & 0.3173\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Calibration and Validation-stage Comparisons}
+\label{sec:eval_calibration}
+On the 128$\times$128 validation comparison, the CAMUF MLP has the highest weighted AUPRC (0.3461) of the five methods listed below. Calibrated MC Dropout, however, has a slightly higher AUROC (0.9952 versus 0.9951), and the MLP has the highest ECE of all five methods. These are validation-stage numbers, not final-test results. The same 38 patients were used to select the MLP checkpoint, so the MLP's lead here is optimistic; the test comparison in Section~\ref{sec:eval_adult_test} does not have this problem.
+
+\begin{table}[!htbp]
+\centering
+\caption{128$\times$128 validation-stage uncertainty comparison.}
+\label{tab:eval_validation}
+\small
+\begin{tabular}{lrrr}
+\toprule
+\textbf{Method} & \textbf{AUROC} & \textbf{Weighted AUPRC} & \textbf{ECE}\\
+\midrule
+Calibrated MC Dropout & 0.9952 & 0.3372 & 0.000486\\
+Calibrated TTA & 0.9935 & 0.2077 & 0.000497\\
+Calibrated Deep Ensemble & 0.9950 & 0.3143 & 0.000396\\
+CAMUF logistic regression & 0.9929 & 0.3409 & 0.000410\\
+CAMUF MLP & 0.9951 & 0.3461 & 0.000664\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Figure~\ref{fig:calibration_reliability} shows calibration on the Adult Glioma test cohort. This analysis is separate from the validation-stage comparison above and from the BraTS-Africa evaluation.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\textwidth]
+    {figures/fig6_2_calibration_reliability.png}
+    \caption[Adult Glioma calibration and reliability analysis.]{Calibration and reliability analysis on the
+    Adult Glioma test cohort comprising 16,434 slices and
+    269,254,656 pixels.
+    (a) Predicted segmentation-error probabilities versus
+    observed error frequencies.
+    (b) Magnified view of the low-probability region.
+    (c) Pixel-weighted expected calibration error (ECE)
+    over 15 equal-width bins.
+    The individual uncertainty sources are
+    isotonic-calibrated. Hollow markers indicate bins
+    containing fewer than 1,000 pixels; empty bins are
+    omitted. Values are obtained from reliability
+    tables aggregated from 20,000 fine probability bins,
+    so probability means and ECE are histogram-based
+    approximations.}
+    \label{fig:calibration_reliability}
+\end{figure}
+
+From the reliability tables, ECE is approximately 0.000203 for calibrated MC Dropout, 0.000140 for calibrated TTA, 0.000154 for calibrated Deep Ensemble, and 0.007572 for CAMUF-MLP. At 128$\times$128, calibrating each uncertainty source did not make the fused output calibrated. At 240$\times$240 the gap is much smaller: the MLP's ECE is 0.000597 (Table~\ref{tab:eval_resolution}), against 0.00017--0.00023 for the calibrated sources. In the lowest-probability bin, CAMUF-MLP predicts a mean error probability of 0.008144 while the observed error rate is 0.000619, so it overestimates error risk there. With an overall error prevalence of only 0.3123\%, a large deviation in a sparsely populated bin adds little to the population-weighted ECE, which is why the reliability diagram and bin populations are shown next to it.
+
+These values are computed over all test pixels from 20,000 fine probability bins, whereas Table~\ref{tab:eval_resolution} uses class-stratified weighted samples; this is why the CAMUF ECE is 0.007572 here and 0.007595 there. They describe the Adult Glioma cohort only, not BraTS-Africa.
+
+\section{Feature Ablation Evidence}
+\label{sec:eval_ablation}
+The feature ablation adds feature groups cumulatively and refits a validation-stage logistic-regression model for each configuration; it is not an ablation of the final CAMUF MLP. Each subset is fitted with a scikit-learn \cite{pedregosa2011scikit} StandardScaler followed by logistic regression with the lbfgs solver, a maximum of 500 iterations, no additional class weighting, and random state 42. Training sample weights are passed to the classifier, validation sample weights are used to compute the metrics, and weighted AUPRC is computed as average precision.
+
+\begin{table}[!htbp]
+\centering
+\caption{Cumulative feature-group ablation using logistic
+regression on the Adult Glioma CAMUF validation feature set.}
+\label{tab:eval_ablation}
+\small
+\begin{tabular}{lrrr}
+\toprule
+\textbf{Configuration} & \textbf{Features} & \textbf{AUROC} & \textbf{Weighted AUPRC}\\
+\midrule
+Uncertainty only & 3 & 0.9952 & 0.3346\\
++ Reference confidence & 6 & 0.9944 & 0.3327\\
++ Disagreement & 8 & 0.9948 & 0.3345\\
++ Boundary & 9 & 0.9921 & 0.3377\\
++ Local context & 12 & 0.9924 & 0.3420\\
+Full CAMUF features & 13 & 0.9929 & 0.3409\\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/feature_ablation.pdf}
+    \caption[Validation feature ablation using logistic regression.]{Cumulative feature-group ablation using logistic regression on the Adult Glioma CAMUF validation feature set. Each configuration is trained separately on the training feature set and evaluated with validation sample weights. Points show the weighted AUPRC values; feature counts are given in parentheses. The dashed line marks the three-feature baseline. The horizontal axis is expanded to reveal small differences. These are validation-stage logistic-regression results, not a final-test ablation of the CAMUF MLP.}
+    \label{fig:feature_ablation}
+\end{figure}
+
+As Figure~\ref{fig:feature_ablation} shows, the twelve-feature configuration has the highest weighted AUPRC (0.3420), against 0.3346 for the three calibrated uncertainty features alone. Adding the final image-gradient feature lowers weighted AUPRC to 0.3409, although the full thirteen-feature configuration has the lowest log loss (0.007341). The metrics do not improve steadily as features are added. Because the subsets are cumulative, each step depends on the groups added before it and does not isolate the effect of one feature group. There were no repeated runs and so no uncertainty intervals; the small differences are not statistically established and do not show that every feature helps the final MLP.
+
+\section{Frozen External Validation on BraTS-Africa}
+\label{sec:eval_africa}
+For BraTS-Africa, the adult-trained 128$\times$128 segmentation models, calibrators, feature scaler, and MLP are applied without retraining, recalibration, or threshold tuning on the external data. The weighted global evaluation has an error prevalence of 0.5437\%. CAMUF has the highest AUPRC of all methods (0.3424, against 0.3173 for raw Deep Ensemble), but a lower AUROC than raw Deep Ensemble (0.9809 versus 0.9871) and a higher ECE than any of the individually calibrated sources (Figure~\ref{fig:brats_africa_comparison}). The gain is in precision--recall ranking, not in discrimination or calibration. Table~\ref{tab:eval_africa} also shows what calibration does on its own: isotonic calibration is monotone, so it leaves AUROC unchanged up to ties and moves AUPRC only slightly, in both directions (MC Dropout 0.2653 to 0.2659, TTA 0.2613 to 0.2579, Deep Ensemble 0.3173 to 0.3136). Its effect is to put the three sources on a common probability scale with low ECE.
+
+\begin{table}[!htbp]
+\centering
+\caption{BraTS-Africa frozen external error-detection evaluation. ECE is reported only for calibrated methods and CAMUF.}
+\label{tab:eval_africa}
+\small
+\begin{tabular}{lrrr}
+\toprule
+\textbf{Method} & \textbf{AUROC} & \textbf{AUPRC} & \textbf{ECE (15 bins)}\\
+\midrule
+MC Dropout, raw & 0.9861 & 0.2653 & --\\
+TTA, raw & 0.9858 & 0.2613 & --\\
+Deep Ensemble, raw & 0.9871 & 0.3173 & --\\
+MC Dropout, calibrated & 0.9861 & 0.2659 & 0.000982\\
+TTA, calibrated & 0.9858 & 0.2579 & 0.000736\\
+Deep Ensemble, calibrated & 0.9870 & 0.3136 & 0.000205\\
+CAMUF & 0.9809 & 0.3424 & 0.007979\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[
+        width=\textwidth,
+        keepaspectratio
+    ]{figures/fig6_1_brats_africa_method_comparison.png}
+
+    \caption[Frozen BraTS-Africa uncertainty-method comparison.]{Comparison of pixelwise segmentation-error
+    detection on the BraTS-Africa external dataset.
+    Panel (a) shows AUROC, while panel (b) shows
+    AUPRC for individual uncertainty estimation
+    methods and CAMUF. Raw Deep Ensembles achieve
+    the highest AUROC (0.9871), while CAMUF achieves
+    the highest AUPRC (0.3424). The comparison uses
+    frozen adult-trained models without external
+    retraining or recalibration.}
+
+    \label{fig:brats_africa_comparison}
+\end{figure}
+\subsection{Patient-bootstrap Analysis}
+The patient-bootstrap analysis gives a CAMUF-minus-raw-Deep-Ensemble AUPRC difference of 0.0251, with a 95\% bootstrap interval \cite{efron1993bootstrap} of [0.0094, 0.0415]. The interval excludes zero, so the external AUPRC gain holds under this patient-level resampling. The bootstrap concerns AUPRC only; it says nothing about calibration or clinical outcomes.
+
+\subsection{Selective-review Analysis}
+The selective-review analysis ranks pixels by score and reports what fraction of all error pixels falls within a given fraction of reviewed pixels. CAMUF and raw Deep Ensemble are both scored against the same Deep Ensemble segmentation-error target. The external cohort has 95 patients, 7,058 slices, and 115,638,272 pixels, of which 628,675 (0.5437\%) are reference errors. In each slice, up to 200 error pixels and 200 correct pixels are sampled without replacement (random seed 42), and each sampled pixel is weighted by the population size of its slice-specific class divided by the sampled class size. Pixels are ranked in descending score order and cumulative population weights fill the review budget, with the last weighted sample included fractionally when necessary. The reported values are therefore population-weighted estimates, not a ranking of every pixel.
+
+\begin{table}[!htbp]
+\centering
+\caption{BraTS-Africa error capture under pixelwise selective review.}
+\label{tab:eval_review}
+\small
+\begin{tabular}{rrr}
+\toprule
+\textbf{Pixels reviewed (\%)} & \textbf{CAMUF errors captured (\%)} & \textbf{DE errors captured (\%)}\\
+\midrule
+0.1 & 9.24 & 7.80\\
+0.25 & 21.14 & 19.19\\
+0.5 & 37.38 & 36.35\\
+1.0 & 59.93 & 59.66\\
+2.0 & 79.84 & 79.33\\
+5.0 & 94.67 & 93.79\\
+10.0 & 97.23 & 98.19\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.92\textwidth]{figures/fig6_3_selective_review.pdf}
+    \caption[BraTS-Africa selective-review error capture.]{Selective-review error capture on BraTS-Africa using frozen models. (a) Estimated fraction of reference segmentation errors captured at seven pixel-review budgets for CAMUF and raw Deep Ensemble uncertainty. The dotted line shows the expectation under uniformly random pixel review. (b) CAMUF-minus-ensemble error capture in percentage points. Estimates use class-stratified pixel sampling within each slice with population weights. The horizontal axis is logarithmic; connecting lines are visual guides between the evaluated operating points.}
+    \label{fig:selective_review}
+\end{figure}
+
+Figure~\ref{fig:selective_review} shows that CAMUF captures more errors than raw Deep Ensemble at every evaluated budget from 0.1\% to 5\%. At 0.25\% review, CAMUF captures an estimated 21.14\% of reference errors against 19.19\%, a difference of 1.95 percentage points; at 1\% the two are almost equal (59.93\% and 59.66\%). At 10\% the order reverses: raw Deep Ensemble captures 98.19\% and CAMUF 97.23\%, the fewest of all four methods, with raw MC Dropout at 98.32\% and raw TTA at 98.23\%. The advantage therefore depends on the review budget. No confidence intervals were saved for these differences, and the fraction of pixels reviewed is not a measure of clinician review time or clinical benefit.
+
+\subsection{Qualitative External-validation Examples}
+
+Figure~\ref{fig:africa_qualitative} shows three external slices chosen to span the range of CAMUF error-ranking behavior. Candidates were drawn from the slice-level metrics and had to contain at least 25 reference error pixels. The advantage case maximizes CAMUF-minus-ensemble average precision among candidates with CAMUF average precision of at least 0.20. The typical case is the one closest, in standardized distance, to the candidate medians of CAMUF average precision and segmentation Dice, excluding the advantage case. The limitation case minimizes CAMUF-minus-ensemble average precision among the remaining candidates. The examples were selected on purpose and are not a random or representative sample.
+
+In the advantage example, CAMUF reaches a slice-level average precision of 0.7153 against 0.2361 for raw Deep Ensemble uncertainty. In the near-median example the values are 0.3876 and 0.2317. In the limitation example, Deep Ensemble uncertainty ranks the reference errors much better (0.9092 versus 0.5260). The segmentation Dice values of these slices are 0.8315, 0.9303, and 0.8670, respectively; they describe the reference segmentation, not a segmentation produced by CAMUF.
+\section{Discussion and Limitations}
+\label{sec:eval_discussion}
+Combining several uncertainty sources can improve the ranking of segmentation errors, but how much depends on the metric, the image resolution, and the dataset. On the adult test set, CAMUF has the highest AUPRC at both resolutions but the lowest or near-lowest AUROC. The 240$\times$240 MLP improves AUROC and ECE over the 128$\times$128 MLP but not weighted AUPRC or F1. On BraTS-Africa, CAMUF improves AUPRC over the individual raw estimators while having lower AUROC than all three single methods and worse ECE than all three calibrated ones.
+
+All experiments use retrospective research datasets, a binary whole-tumor segmentation target, and pixelwise error labels. Pixels from the same patient are correlated. Validation-stage results, sampled evaluations, and population-weighted external estimates come from different protocols and should not be compared across protocols.
+
+\section{Chapter Summary}
+\label{sec:eval_summary}
+CAMUF ranked segmentation errors better than any single uncertainty source by AUPRC, on the adult test set at both resolutions and on BraTS-Africa. It did not improve AUROC, its output was less well calibrated than the calibrated sources (clearly so at 128$\times$128), and at the largest review budget it captured fewer errors than the individual sources.
+
+\begin{landscape}
+\begin{figure}[p]
+    \centering
+    \includegraphics[
+        width=\linewidth,
+        height=0.72\textheight,
+        keepaspectratio
+    ]{figures/brats_africa_qualitative.pdf}
+    \caption[Selected BraTS-Africa qualitative examples.]{Selected BraTS-Africa qualitative examples using frozen adult-trained models. Columns show FLAIR, binary ground truth, Deep Ensemble (DE) reference segmentation, its error mask, raw MC Dropout, TTA and DE uncertainty, and the CAMUF output. Rows show an advantage case, a case near the candidate medians, and a limitation case. AP denotes slice-level average precision for detecting errors in the shared DE reference segmentation. Cyan contours mark reference errors on the raw uncertainty maps; white contours mark the same errors on CAMUF maps. Raw uncertainty maps share a display scale capped at the 99th percentile of pooled positive values across the displayed maps. CAMUF uses a separate 0--1 output scale; brightness is not directly comparable between raw scores and CAMUF.}
+    \label{fig:africa_qualitative}
+\end{figure}
+\end{landscape}

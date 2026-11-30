@@ -1,0 +1,154 @@
+%!TEX root = thesis.tex
+\chapter{Implementation and Experimental Setup}
+\label{ch:implementation}
+
+This chapter describes the datasets, software, training settings, calibration, feature construction, and evaluation protocol. All values are taken from the project scripts, notebooks, and saved experiment metadata. Where the 128$\times$128 and 240$\times$240 experiments differ, both settings are given. Results are discussed in Chapter~\ref{ch:evaluation}.
+
+\section{Project Organization and Software}
+\label{sec:impl_software}
+The project is written in Python with PyTorch \cite{paszke2019pytorch}. The \path{src/} directory holds the 128$\times$128 U-Net, MRI preprocessing, dataset loading, training utilities, uncertainty methods, and evaluation functions. The \path{results/} directory stores model outputs, calibrators, extracted features, and evaluation summaries. The 240$\times$240 pipeline is in \path{experiments/resolution_240/}, and the preprocessing, frozen-model inference, and evaluation scripts for the external cohort are in \path{external_validation/brats_africa/}.
+
+Preprocessed images and masks are stored as NumPy \cite{harris2020numpy} arrays. Uncertainty outputs are cached once and reused by the calibration and fusion stages. Calibrators, feature scalers, and logistic-regression baselines use scikit-learn \cite{pedregosa2011scikit}. The pinned environment is Python 3.10.12 with PyTorch 2.5.1 (CUDA 12.1), NumPy 2.2.6, SciPy 1.15.3, and scikit-learn 1.7.2 (\path{requirements.txt}). The 240$\times$240 jobs were run as Kubernetes jobs with one NVIDIA GPU each.
+
+\section{Datasets and Patient-level Partitioning}
+\label{sec:impl_datasets}
+\subsection{BraTS 2023 Adult Glioma}
+The primary dataset is the BraTS 2023 Adult Glioma collection \cite{baid2021rsna,menze2015brats,bakas2017advancing,karargyris2023medperf}. It includes the TCGA-GBM and TCGA-LGG scans, whose expert segmentation labels were released through The Cancer Imaging Archive \cite{bakas2017tcgagbm,bakas2017tcgalgg}. Four MRI modalities are stacked in a fixed channel order: FLAIR (\texttt{t2f}), T1 (\texttt{t1n}), contrast-enhanced T1 (\texttt{t1c}), and T2 (\texttt{t2w}). The segmentation labels are converted to a binary whole-tumor target by treating every nonzero label as foreground.
+
+The 1,251 patients are split once at patient level (seed 42) into 875 segmentation-training patients, 125 calibration patients, and 251 test patients. The 240$\times$240 ensemble scripts further divide the 875 training patients into 787 for training and 88 for early stopping, giving 51,319 and 5,666 slices. All ensemble members use the same partition.
+
+The 125 calibration patients are divided again for the fusion stage: 87 feature-training and 38 feature-validation patients, at both resolutions. These are the patients used to fit the uncertainty calibrators and to train and select the CAMUF MLP. The 251 test patients (16,434 slices) are used only for the final evaluation.
+
+\subsection{BraTS-Africa External Cohort}
+External validation uses the BraTS-Africa Glioma95 dataset, which contains 95 adult diffuse-glioma cases from Nigerian institutions \cite{adewole2023bratsafrica,adewole2025bratsafricadataset}. It is the glioma subset of the BraTS-Africa collection on The Cancer Imaging Archive \cite{adewole2024bratsafricatcia}. Its preprocessing script uses the same modality order, normalization, binary mask, and 128$\times$128 resizing as the adult 128$\times$128 pipeline, and produces 7,058 slices.
+
+Nothing is retrained, recalibrated, or re-thresholded on this cohort. The segmentation checkpoints, uncertainty calibrators, feature scaler, CAMUF MLP, and decision threshold are all taken from the adult pipeline, so the experiment measures transfer under dataset shift, not adaptation to the new cohort.
+
+\section{MRI Preprocessing}
+\label{sec:impl_preprocess}
+For each patient, the four MRI volumes and the segmentation are loaded and cut into aligned axial slices. Each modality is z-scored using the mean and standard deviation of its nonzero (brain) voxels, and the result is clipped to $[-5,5]$. The binary tumor mask is the original label map thresholded at zero.
+
+Only slices that contain tumor in the reference mask are kept, in both the 128$\times$128 and 240$\times$240 pipelines. For 128$\times$128, each modality is resized with bilinear interpolation and the mask with nearest-neighbor interpolation. The 240$\times$240 pipeline keeps the native in-plane resolution. Because slice selection uses the reference mask, every evaluated slice contains tumor; the reported pixel-level results therefore do not cover tumor-free slices.
+
+\section{U-Net Training and Deep Ensemble}
+\label{sec:impl_unet}
+Both resolutions use a U-Net with four input channels and one output logit, transposed-convolution upsampling, concatenated skip connections, batch normalization, ReLU, and two-dimensional dropout. The networks differ in depth. The 128$\times$128 model (\path{src/unet.py}) has three encoder stages with 64, 128, and 256 channels and a 512-channel bottleneck. The 240$\times$240 model (\texttt{UNet240}) has four encoder stages with 32, 64, 128, and 256 channels, a 512-channel bottleneck, and bias-free convolutions. Both are trained with a combined binary cross-entropy and Dice loss \cite{milletari2016vnet} using Adam \cite{kingma2015adam}.
+
+The 128$\times$128 U-Net (\path{notebooks/05_train_multimodal_unet.ipynb}) is trained for up to 20 epochs with batch size 8, learning rate $10^{-4}$, weight decay $10^{-5}$, dropout 0.2, a ReduceLROnPlateau schedule (factor 0.5, patience 3), and early stopping with patience 5. Its ensemble has three members trained with seeds 42, 123, and 456. For all three members, the learning-rate schedule and early stopping are driven by Dice on the 125 calibration patients. The same patients are later used to fit the calibrators and to train and select the CAMUF MLP, so at 128$\times$128 that stage works on patients that already influenced the choice of segmentation checkpoints. The 240$\times$240 pipeline avoids this with its separate 88-patient early-stopping set.
+
+The 240$\times$240 ensemble script trains for 20 epochs with batch size 4, learning rate $10^{-4}$, dropout 0.2, and automatic mixed precision \cite{micikevicius2018mixed}. The ensemble consists of the original 240$\times$240 checkpoint plus two members trained with seeds 123 and 999 on the same partition (split seed 42). Their best validation Dice scores are 0.8642 (seed 123) and 0.8654 (seed 999). These are segmentation-validation values, not CAMUF test results.
+
+\begin{table}[!htbp]
+\centering
+\caption{Segmentation-training settings.}
+\label{tab:impl_unet_config}
+\small
+\begin{tabular}{p{0.43\textwidth}p{0.23\textwidth}p{0.23\textwidth}}
+\toprule
+\textbf{Setting} & \textbf{128$\times$128} & \textbf{240$\times$240}\\
+\midrule
+Input modalities & 4 & 4\\
+Output channels & 1 & 1\\
+Encoder stages (channels) & 3 (64--256) & 4 (32--256)\\
+Bottleneck channels & 512 & 512\\
+Optimizer & Adam (weight decay $10^{-5}$) & Adam\\
+Learning rate & $10^{-4}$ & $10^{-4}$\\
+Maximum epochs & 20 & 20\\
+Batch size & 8 & 4\\
+Dropout & 0.2 & 0.2\\
+Segmentation loss & BCE + Dice & BCE + Dice\\
+Ensemble member seeds & 42, 123, 456 & original, 123, 999\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Uncertainty Generation and Caching}
+\label{sec:impl_uncertainty}
+MC Dropout uses $T=30$ stochastic forward passes, with only the dropout layers switched to training mode. Enhanced TTA uses six predictions: the original image, a horizontal flip (mapped back before averaging), intensity scaling by 1.05 and by 0.95, and two copies with additive Gaussian noise ($\sigma=0.03$). The Deep Ensemble has $K=3$ members. The three methods therefore average different numbers of predictions per image (30, 6, and 3). These counts were set separately for each method and were not matched for inference cost, so differences between the single methods may partly reflect the number of samples rather than the method itself. For each method, the mean probability and the pixelwise variance of the individual predictions are stored.
+
+The 240$\times$240 caches are produced by \path{04_generate_uncertainty_240.py}, \path{05_generate_tta_240.py}, and \path{06_generate_ensemble_240.py}. Calibration and feature extraction read these caches, so inference does not have to be repeated during fusion training.
+
+\section{Uncertainty Calibration}
+\label{sec:impl_calibration}
+For each method, isotonic regression \cite{zadrozny2002transforming} and logistic calibration are fitted on the 87 feature-training patients, and the one with the lower validation Brier score on the 38 feature-validation patients is kept. Isotonic regression was selected for MC Dropout, TTA, and the Deep Ensemble at both resolutions. The calibration target of each method is the error of that method's own thresholded mean prediction ($\mathbb{I}[\bar P_m\geq 0.5]\neq Y$). For the ensemble this equals the reference error $E$; for MC Dropout and TTA it differs slightly, because their mean predictions are not identical to the ensemble's.
+
+The fitted calibrators are saved and loaded unchanged during feature extraction, test evaluation, and the external BraTS-Africa experiment. No BraTS-Africa labels are used to adjust them.
+
+\section{Feature Extraction and Fusion Training}
+\label{sec:impl_camuf_training}
+\subsection{Feature Extraction}
+Each pixel is described by thirteen features: three calibrated uncertainty scores; the reference ensemble probability, its entropy, and its confidence margin; the standard deviations of the three mean predictions and of the three calibrated scores; proximity to the predicted tumor boundary; three $5\times5$ local means of the calibrated scores; and the normalized FLAIR Sobel-gradient magnitude. The reference segmentation is the ensemble mean thresholded at 0.5.
+
+Pixels are sampled per slice and per class: 150 error and 150 correct pixels per slice for training and 200 of each for validation. Each sample carries a weight that restores the original error prevalence.
+
+\begin{table}[!htbp]
+\centering
+\caption{CAMUF feature-development datasets.}
+\label{tab:impl_feature_counts}
+\small
+\begin{tabular}{p{0.43\textwidth}rr}
+\toprule
+\textbf{Quantity} & \textbf{128$\times$128} & \textbf{240$\times$240}\\
+\midrule
+Feature-training patients & 87 & 87\\
+Feature-validation patients & 38 & 38\\
+Training pixel samples & 1,095,276 & 1,433,264\\
+Validation pixel samples & 578,972 & 751,285\\
+Training error prevalence & 0.2834\% & 0.2984\%\\
+Validation error prevalence & 0.2505\% & 0.2525\%\\
+Samples per class per slice (training) & 150 & 150\\
+Samples per class per slice (validation) & 200 & 200\\
+Sampling random seed & 42 & 42\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The error prevalences in Table~\ref{tab:impl_feature_counts} are measured on all pixels of the processed slices, before sampling. Because errors and correct pixels are sampled in equal numbers, the sampled set is far more balanced than the original data. Prior-correction weights \cite{king2001logistic}, computed from the original prevalence and the sampled class sizes, compensate for this during training.
+
+\subsection{Learned Fusion Model}
+The CAMUF MLP has layer widths $13\rightarrow32\rightarrow16\rightarrow1$, with batch normalization, ReLU, and dropout in the hidden layers. Features are standardized with a scaler fitted on the training features. The network outputs a logit; a sigmoid turns it into an error-risk score.
+
+The loss is sample-weighted binary cross-entropy with logits. The 240$\times$240 script uses AdamW with learning rate $10^{-3}$ and weight decay $10^{-4}$, a ReduceLROnPlateau schedule (factor 0.5, patience 2), batch size 4,096, dropout 0.2, at most 30 epochs, and early stopping with patience 5. The checkpoint with the highest validation weighted AUPRC is kept: epoch 16 at 240$\times$240 and epoch 9 at 128$\times$128. The 128$\times$128 run uses the same hidden-layer widths and dropout.
+
+\section{Experimental Configurations and Recorded Outcomes}
+\label{sec:impl_experiments}
+The two adult-data resolutions share the feature definitions, reference threshold, and feature-development patients, but have their own pixel samples, checkpoints, and risk thresholds. The risk threshold is chosen on the feature-validation patients and then applied unchanged to the test set.
+
+\begin{table}[!htbp]
+\centering
+\caption{Final-test CAMUF MLP results for the two adult-data resolutions. They are listed here for traceability and discussed in Chapter~\ref{ch:evaluation}.}
+\label{tab:impl_final_test}
+\small
+\begin{tabular}{p{0.48\textwidth}rr}
+\toprule
+\textbf{Metric} & \textbf{128$\times$128} & \textbf{240$\times$240}\\
+\midrule
+Test patients & 251 & 251\\
+Test slices & 16,434 & 16,434\\
+Evaluated pixels & 269,254,656 & 946,598,400\\
+Observed error prevalence & 0.3123\% & 0.3226\%\\
+Error-detection AUROC & 0.9816 & 0.9889\\
+Weighted AUPRC & 0.3301 & 0.3173\\
+Brier score & 0.002460 & 0.002514\\
+Expected calibration error & 0.007595 & 0.000597\\
+Validation-selected threshold & 0.2680 & 0.3031\\
+Thresholded error-detection F1 & 0.4076 & 0.3961\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The values come from \path{results/evaluation/camuf_mlp_final_test_summary.json} and \path{experiments/resolution_240/results/evaluation/camuf_mlp_240_final_test_summary.json}. AUPRC, AUROC, and the calibration metrics are computed on class-stratified pixel samples weighted back to the full test population (200 error and 200 correct pixels per slice at 128$\times$128).
+\FloatBarrier
+\section{Frozen External Evaluation on BraTS-Africa}
+\label{sec:impl_external}
+The external cohort is preprocessed to the adult 128$\times$128 format. The frozen segmentation models produce predictions and uncertainty caches, and the adult calibrators, feature scaler, and CAMUF MLP are then applied without any parameter updates. The run metadata records \path{external_retraining=false}, \path{external_recalibration=false}, and \path{external_threshold_tuning=false}.
+
+The external pipeline computes segmentation sanity checks, uncertainty summaries, error-detection metrics, a patient-level bootstrap, a selective-review analysis, and qualitative figures. These results are reported in Chapter~\ref{ch:evaluation}. BraTS-Africa is a retrospective research cohort, so these results say nothing about prospective clinical use.
+
+\section{Reproducibility}
+\label{sec:impl_reproducibility}
+The repository records the patient splits, random seeds, feature metadata, and machine-readable evaluation summaries; checkpoints, calibrators, scalers, and uncertainty caches are kept outside the repository because of their size. The repository also contains earlier exploratory notebooks and script versions. The settings reported in this chapter are those of the notebooks and scripts that produced the saved final results.
+
+\section{Chapter Summary}
+\label{sec:impl_summary}
+This chapter described the data processing, segmentation training, uncertainty caching, isotonic calibration, feature sampling, fusion training, the two resolution experiments, and the frozen BraTS-Africa protocol. Chapter~\ref{ch:evaluation} presents the results.

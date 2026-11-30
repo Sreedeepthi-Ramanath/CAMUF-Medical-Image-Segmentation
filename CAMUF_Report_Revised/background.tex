@@ -1,0 +1,397 @@
+
+%!TEX root = thesis.tex
+
+\chapter{Background}
+\label{ch:background}
+
+This chapter covers brain tumor segmentation in MRI, multimodal imaging and the BraTS benchmark, the U-Net architecture, the uncertainty estimation methods used in this project, uncertainty calibration, and the evaluation metrics.
+
+\section{Brain Tumor Segmentation in MRI}
+\label{sec:background_segmentation}
+
+Brain tumors vary widely in size, shape, location, and tissue characteristics. Magnetic resonance imaging (MRI) gives detailed images of brain anatomy and is widely used to investigate intracranial abnormalities. Different MRI acquisition sequences emphasize different tissue properties, so combining several of them (multimodal MRI) helps to identify tumor-associated regions.
+
+Brain tumor segmentation assigns a semantic label to each spatial location in an MRI image. In supervised learning, a model is trained on MRI images paired with reference annotations and then predicts segmentation masks for unseen images.
+
+For a two-dimensional MRI slice, let
+
+\begin{equation}
+    X \in \mathbb{R}^{C \times H \times W}
+\end{equation}
+
+denote an input image with $C$ channels and spatial dimensions $H \times W$. A segmentation model $f_{\theta}$, parameterized by $\theta$, produces a probability map
+
+\begin{equation}
+    P = f_{\theta}(X),
+    \qquad
+    P \in [0,1]^{H \times W}.
+\end{equation}
+
+For binary segmentation, the predicted mask is obtained by applying a threshold $\tau$:
+
+\begin{equation}
+    \hat{Y}_{ij} =
+    \begin{cases}
+        1, & P_{ij} \geq \tau,\\
+        0, & P_{ij} < \tau.
+    \end{cases}
+\end{equation}
+
+Here, $\hat{Y}_{ij}=1$ indicates a predicted tumor pixel and $\hat{Y}_{ij}=0$ indicates background. The mask itself does not say whether an individual prediction is correct, which is why predictive uncertainty and segmentation-error risk are estimated as well.
+
+\section{Multimodal MRI and the BraTS Benchmark}
+\label{sec:background_brats}
+
+The Brain Tumor Segmentation (BraTS) benchmark provides multimodal MRI data and reference tumor annotations for developing and evaluating automated brain tumor segmentation methods \cite{menze2015brats,bakas2017advancing,baid2021rsna}.
+
+Each MRI sequence emphasizes different tissue characteristics. BraTS glioma segmentation commonly uses four of them \cite{menze2015brats,baid2021rsna}:
+
+\begin{itemize}
+    \item \textbf{T1-weighted MRI (T1):}
+    Shows anatomy and normal brain structures.
+
+    \item \textbf{Contrast-enhanced T1-weighted MRI (T1ce):}
+    Shows regions with contrast enhancement, which helps to identify enhancing tumor components.
+
+    \item \textbf{T2-weighted MRI (T2):}
+    Is sensitive to increased tissue water content, which makes abnormalities associated with edema and tumor infiltration visible.
+
+    \item \textbf{T2-FLAIR MRI (FLAIR):}
+    Suppresses the free-fluid signal, so abnormal tissue signal near cerebrospinal fluid spaces is easier to see.
+\end{itemize}
+
+The modalities are given to the segmentation network as separate input channels, so a multimodal MRI slice is represented as
+
+\begin{equation}
+    X =
+    \left[
+        X_{\mathrm{FLAIR}},
+        X_{\mathrm{T1}},
+        X_{\mathrm{T1ce}},
+        X_{\mathrm{T2}}
+    \right],
+\end{equation}
+
+where each modality is a two-dimensional image.
+
+In the binary whole-tumor setting used in this project, all annotated tumor regions are merged into a single foreground class:
+
+\begin{equation}
+    Y_{ij} =
+    \begin{cases}
+        1, & S_{ij} > 0,\\
+        0, & S_{ij} = 0,
+    \end{cases}
+\end{equation}
+
+where $S$ is the original multi-label reference segmentation. This union of all tumor sub-regions is the whole-tumor region defined in the BraTS benchmark \cite{menze2015brats}.
+
+BraTS can also be used to study model generalization. Differences in patient populations, acquisition protocols, and image characteristics may affect both segmentation performance and uncertainty behavior, which is a reason to evaluate on external datasets such as BraTS-Africa \cite{adewole2023bratsafrica,adewole2025bratsafricadataset}.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.92\textwidth]
+    {figures/fig2_1_multimodal_mri.png}
+    \caption[Four-channel MRI inputs and whole-tumor ground truth.]{Representative multimodal MRI slice from the BraTS dataset, showing FLAIR, T1, T1ce, and T2 modalities, the binary whole-tumor reference mask, and the tumor boundary overlay. The figure was generated during preprocessing of the $240 \times 240$ experiment.}
+    \label{fig:multimodal_mri}
+\end{figure}
+
+\section{Deep Learning for Medical Image Segmentation}
+\label{sec:background_unet}
+
+Convolutional neural networks (CNNs) learn hierarchical image representations through convolutions and nonlinear transformations. Medical image segmentation commonly uses encoder--decoder architectures, which combine semantic information with spatial detail.
+
+\subsection{U-Net Architecture}
+
+U-Net, introduced by Ronneberger et al.~\cite{ronneberger2015unet}, is a widely used encoder--decoder architecture for biomedical image segmentation. The encoder extracts increasingly abstract features while reducing spatial resolution, and the decoder recovers spatial detail through upsampling. Skip connections pass features from each encoder stage to the corresponding decoder stage, which preserves spatial detail. This combination of context and localization is what makes the architecture well suited to segmentation.
+
+For binary segmentation, the last layer produces a single-channel output, which the sigmoid function turns into pixelwise probabilities:
+
+\begin{equation}
+    \sigma(z) = \frac{1}{1+\exp(-z)}.
+\end{equation}
+
+A threshold then converts the probability map into a binary segmentation mask.
+
+\subsection{Segmentation Loss Functions}
+
+A common training objective for binary segmentation combines Binary Cross-Entropy (BCE) loss with Dice loss \cite{milletari2016vnet}. For predicted probabilities $p_i$ and reference labels $y_i$, the BCE loss is
+
+\begin{equation}
+    \mathcal{L}_{\mathrm{BCE}}
+    =
+    -\frac{1}{N}
+    \sum_{i=1}^{N}
+    \left[
+        y_i \log(p_i)
+        +
+        (1-y_i)\log(1-p_i)
+    \right].
+\end{equation}
+
+Dice loss is derived from the soft Dice coefficient \cite{dice1945measures,milletari2016vnet}:
+
+\begin{equation}
+    \mathcal{L}_{\mathrm{Dice}}
+    =
+    1 -
+    \frac{
+        2\sum_{i=1}^{N}p_i y_i + \epsilon
+    }{
+        \sum_{i=1}^{N}p_i +
+        \sum_{i=1}^{N}y_i + \epsilon
+    },
+\end{equation}
+
+where $\epsilon$ is a small constant for numerical stability. The combined objective
+
+\begin{equation}
+    \mathcal{L}_{\mathrm{seg}}
+    =
+    \mathcal{L}_{\mathrm{BCE}}
+    +
+    \mathcal{L}_{\mathrm{Dice}}
+\end{equation}
+
+balances pixelwise classification accuracy against overlap with the reference mask.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\textwidth]
+    {figures/fig2_2_unet_architecture.png}
+    \caption[Four-channel U-Net architecture.]{U-Net architecture for multimodal brain tumor segmentation. Four MRI modalities are processed through an encoder--decoder network with three downsampling stages, a 512-channel bottleneck, skip connections, and a single-channel segmentation output. The DoubleConv blocks incorporate convolution, batch normalization, ReLU activation, and dropout. The channel widths (64--256 and a 512-channel bottleneck) are those of the 128$\times$128 network; the spatial sizes are drawn for a 240$\times$240 input for illustration. The 240$\times$240 network actually used has four encoder stages with 32--256 channels (Section~\ref{sec:impl_unet}).}
+    \label{fig:unet_architecture}
+\end{figure}
+
+\section{Predictive Uncertainty in Deep Learning}
+\label{sec:background_uncertainty}
+
+A segmentation probability is not necessarily a reliable sign that the prediction is correct: deep networks can be highly confident in predictions that are wrong. Uncertainty quantification tries to describe how far a model's outputs can be trusted. In medical image analysis, uncertainty estimates can help when investigating ambiguous image regions, model failures, and changes in data characteristics \cite{huang2024uncertainty}. Two categories are commonly distinguished: aleatoric and epistemic uncertainty \cite{kendall2017uncertainties}.
+
+\subsection{Aleatoric Uncertainty}
+
+Aleatoric uncertainty comes from variability or ambiguity in the observed data. In medical imaging, sources include imaging noise, partial-volume effects, weak tissue contrast, and ambiguous anatomical boundaries. Collecting more training samples does not necessarily remove it, although better acquisition or annotation procedures may reduce some of the ambiguity.
+
+\subsection{Epistemic Uncertainty}
+
+Epistemic uncertainty comes from limitations of the learned model and its knowledge of the underlying data distribution. It can arise from limited training data, insufficient model representation, or unfamiliar input characteristics. Unlike irreducible observation noise, it can potentially decrease with more informative training data. Actual estimation methods do not separate the two categories cleanly, and different estimators may capture overlapping sources of variability.
+
+\subsection{Predictive Entropy}
+
+For binary segmentation, predictive entropy \cite{shannon1948mathematical} measures uncertainty from the predicted foreground probability $p$:
+
+\begin{equation}
+    H(p)
+    =
+    -p\log(p)
+    -(1-p)\log(1-p).
+\end{equation}
+
+Entropy is highest at $p=0.5$ and lowest as $p$ approaches zero or one. On its own, it cannot reliably distinguish uncertain predictions from confidently incorrect ones.
+
+\section{Uncertainty Estimation Methods}
+\label{sec:background_methods}
+
+This project uses three uncertainty estimation methods: MC Dropout, Test-Time Augmentation, and Deep Ensembles.
+
+\subsection{Monte Carlo Dropout}
+
+Monte Carlo Dropout, introduced by Gal and Ghahramani~\cite{gal2016dropout} as an approximate Bayesian inference technique, estimates predictive variability by keeping dropout active during inference. Given an input image $X$, the model performs $T$ stochastic forward passes:
+
+\begin{equation}
+    P^{(t)} = f_{\theta}^{(t)}(X),
+    \qquad t=1,\ldots,T.
+\end{equation}
+
+The mean prediction is
+
+\begin{equation}
+    \bar{P}_{\mathrm{MC}}
+    =
+    \frac{1}{T}
+    \sum_{t=1}^{T}P^{(t)},
+\end{equation}
+
+and the pixelwise uncertainty is the predictive variance
+
+\begin{equation}
+    U_{\mathrm{MC}}
+    =
+    \frac{1}{T}
+    \sum_{t=1}^{T}
+    \left(
+        P^{(t)}-\bar{P}_{\mathrm{MC}}
+    \right)^2.
+\end{equation}
+
+Pixels where the stochastic passes disagree receive higher variance.
+
+\subsection{Test-Time Augmentation}
+
+Test-Time Augmentation (TTA) estimates prediction variability by applying transformations to the input image during inference \cite{ayhan2018tta,wang2019aleatoric}. Let $a_k$ denote an image transformation such as a flip, an intensity change, or added noise. The model predicts on each transformed image, and each prediction is mapped back to the original coordinate system:
+
+\begin{equation}
+    \tilde{P}^{(k)}
+    =
+    a_k^{-1}
+    \left(
+        f_{\theta}(a_k(X))
+    \right).
+\end{equation}
+
+The mean TTA prediction is
+
+\begin{equation}
+    \bar{P}_{\mathrm{TTA}}
+    =
+    \frac{1}{K}
+    \sum_{k=1}^{K}
+    \tilde{P}^{(k)},
+\end{equation}
+
+and the variability across transformations is
+
+\begin{equation}
+    U_{\mathrm{TTA}}
+    =
+    \frac{1}{K}
+    \sum_{k=1}^{K}
+    \left(
+        \tilde{P}^{(k)}
+        -
+        \bar{P}_{\mathrm{TTA}}
+    \right)^2.
+\end{equation}
+
+TTA uncertainty therefore measures sensitivity to the chosen transformations, and its meaning depends on whether those transformations preserve the expected segmentation labels.
+
+\subsection{Deep Ensembles}
+
+Deep Ensembles estimate predictive variability from several independently trained models \cite{lakshminarayanan2017simple}. For an ensemble of $M$ segmentation networks with parameters $\theta_1,\ldots,\theta_M$, the mean prediction is
+
+\begin{equation}
+    \bar{P}_{\mathrm{ENS}}
+    =
+    \frac{1}{M}
+    \sum_{m=1}^{M}
+    f_{\theta_m}(X),
+\end{equation}
+
+and the ensemble variance is
+
+\begin{equation}
+    U_{\mathrm{ENS}}
+    =
+    \frac{1}{M}
+    \sum_{m=1}^{M}
+    \left(
+        f_{\theta_m}(X)
+        -
+        \bar{P}_{\mathrm{ENS}}
+    \right)^2.
+\end{equation}
+
+The variance captures disagreement between models trained from different initializations or along different training trajectories.
+
+\subsection{Qualitative Comparison of Uncertainty Methods}
+\label{sec:background_uncertainty_comparison}
+
+MC Dropout, Test-Time Augmentation, and Deep Ensembles all estimate predictive variability, but they capture different kinds of disagreement. Their outputs are therefore not necessarily equivalent or directly comparable, and their uncertainty maps may emphasize different spatial regions.
+
+Figure~\ref{fig:uncertainty_methods} shows a representative example from the CAMUF experiments: the reference segmentation, the predicted segmentation, the observed pixelwise errors, and the uncertainty maps produced by the individual estimation methods and by the learned CAMUF fusion model. The error map serves as a reference for checking whether high-uncertainty regions coincide with incorrectly classified pixels.
+
+Visual comparisons of this kind show how each estimator behaves spatially, but they do not establish which one is more effective. That requires quantitative evaluation with error-detection AUROC, calibration metrics, and risk--coverage analysis.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.98\textwidth]
+    {figures/fig2_3_uncertainty_methods.png}
+    \caption[Qualitative comparison of uncertainty estimators.]{Qualitative comparison of uncertainty estimation methods on a representative BraTS MRI slice. The upper row shows the input image, ground-truth mask, predicted segmentation, and observed segmentation errors. The lower row shows uncertainty maps from MC Dropout, Test-Time Augmentation, Deep Ensembles, and the learned CAMUF error-risk estimator. Color scales differ between methods.}
+    \label{fig:uncertainty_methods}
+\end{figure}
+
+\section{Uncertainty Calibration}
+\label{sec:background_calibration}
+
+Calibration describes how well a model's reported scores match observed outcomes. In classification, a well-calibrated probability estimate matches the empirical frequency of the predicted event. Guo et al.~\cite{guo2017calibration} showed that modern neural networks can produce poorly calibrated confidence estimates, which motivates post-hoc calibration methods.
+
+In uncertainty-aware segmentation, calibrating segmentation confidence and calibrating error risk are different tasks. Let
+
+\begin{equation}
+    E_{ij}
+    =
+    \mathbb{I}
+    \left(
+        \hat{Y}_{ij} \neq Y_{ij}
+    \right)
+\end{equation}
+
+denote the binary segmentation-error indicator at pixel $(i,j)$. An error-risk calibration model estimates
+
+\begin{equation}
+    q_{ij}
+    =
+    P(E_{ij}=1 \mid U_{ij}),
+\end{equation}
+
+where $U_{ij}$ is an uncertainty score. If $q_{ij}$ is well calibrated, then, over an appropriate evaluation population, pixels assigned an estimated error probability close to $q$ should have an empirical error frequency close to $q$.
+
+Calibration puts uncertainty estimates on a more interpretable scale. Calibrating each uncertainty source separately, though, does not guarantee that a fusion model built on them will also be calibrated.
+
+\section{Evaluation of Segmentation and Uncertainty}
+\label{sec:background_metrics}
+
+Uncertainty-aware segmentation needs metrics for segmentation quality and metrics for how well the uncertainty estimates identify prediction errors.
+
+\subsection{Dice Similarity Coefficient}
+
+The Dice Similarity Coefficient (DSC) \cite{dice1945measures} measures the overlap between predicted and reference segmentation masks:
+
+\begin{equation}
+    \mathrm{DSC}
+    =
+    \frac{2|\hat{Y}\cap Y|}
+    {|\hat{Y}|+|Y|}.
+\end{equation}
+
+A higher Dice score means greater overlap, but Dice does not show where individual segmentation errors occur.
+
+\subsection{Error Detection AUROC}
+
+For uncertainty-based error detection, incorrectly classified pixels are the positive instances. Given an uncertainty or risk score, the Area Under the Receiver Operating Characteristic Curve (AUROC) measures how well the score ranks erroneous pixels above correctly classified ones. An AUROC of $0.5$ corresponds to random ranking and $1.0$ to perfect discrimination. AUROC measures ranking only and does not establish probability calibration.
+
+\subsection{Risk--Coverage Analysis}
+
+Risk--coverage analysis examines how prediction quality changes when the most uncertain pixels are excluded from automatic acceptance. Coverage is the fraction of predictions retained under a selection rule, and risk is the error rate among the retained predictions. For a retained pixel set $\mathcal{A}$, the selective risk is
+
+\begin{equation}
+    R(\mathcal{A})
+    =
+    \frac{1}{|\mathcal{A}|}
+    \sum_{i\in\mathcal{A}} E_i.
+\end{equation}
+
+Varying the risk threshold traces out a risk--coverage curve. A useful uncertainty ranking picks out error-prone pixels first, so the error rate among retained predictions falls as coverage decreases. This kind of selective evaluation is related to selective classification \cite{elyaniv2010foundations}, which Geifman and El-Yaniv~\cite{geifman2017selective} studied for deep neural networks.
+
+\subsection{Reliability and Calibration Evaluation}
+
+Reliability diagrams compare predicted probabilities with observed event frequencies across groups of predictions \cite{niculescu2005predicting}. Expected Calibration Error (ECE) \cite{naeini2015obtaining,guo2017calibration} summarizes the gap between predicted confidence and empirical frequency:
+
+\begin{equation}
+    \mathrm{ECE}
+    =
+    \sum_{b=1}^{B}
+    \frac{|S_b|}{N}
+    \left|
+        \mathrm{freq}(S_b)
+        -
+        \mathrm{conf}(S_b)
+    \right|,
+\end{equation}
+
+where $S_b$ denotes the predictions assigned to bin $b$, $\mathrm{freq}(S_b)$ is the observed event frequency, and $\mathrm{conf}(S_b)$ is the mean predicted probability. For error-risk estimation, the event of interest is a segmentation error rather than a correct segmentation.
+
+\section{Chapter Summary}
+\label{sec:background_summary}
+
+U-Net serves as the segmentation backbone for multimodal MRI, and MC Dropout, TTA, and Deep Ensembles give complementary estimates of its predictive variability. Calibration relates uncertainty scores to observed errors, while AUROC and risk--coverage analysis measure how useful the uncertainty estimates are for finding unreliable predictions. The next chapter reviews related work on uncertainty quantification, reliability evaluation, and uncertainty-aware medical image segmentation.

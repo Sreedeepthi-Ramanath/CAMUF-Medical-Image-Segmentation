@@ -5,8 +5,9 @@ import nibabel as nib
 import cv2
 from tqdm import tqdm
 
-RAW_DATA_DIR = "/home/pa_ss26_fayaz_group3/brats_data/ASNR-MICCAI-BraTS2023-GLI-Challenge-TrainingData"
-OUTPUT_DIR = "/home/pa_ss26_fayaz_group3/Uncertainity_aware_Medical_imaage_segmentation/data/processed"
+PROJECT_ROOT = os.environ.get("CAMUF_PROJECT_ROOT", "/home/pa_ss26_fayaz_group3/Uncertainity_aware_Medical_imaage_segmentation")
+RAW_DATA_DIR = os.environ.get("CAMUF_BRATS_TRAIN_DIR", "/home/pa_ss26_fayaz_group3/brats_data/ASNR-MICCAI-BraTS2023-GLI-Challenge-TrainingData")
+OUTPUT_DIR = os.path.join(PROJECT_ROOT, "data/processed")
 
 IMAGE_SIZE = 128
 MAX_PATIENTS = None   

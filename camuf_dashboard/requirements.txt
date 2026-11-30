@@ -1,0 +1,23 @@
+# =====================================================
+# CAMUF dashboard only (no PyTorch, no GPU needed)
+# =====================================================
+# Enough to run: python -m streamlit run camuf_dashboard/app.py
+# Versions match the main requirements.txt.
+# Tested with Python 3.10 and 3.12 on Windows.
+
+streamlit==1.58.0
+altair==6.2.2
+# Streamlit's web server. Newer Starlette (1.10) logs
+# "Expected ASGI message" tracebacks with Streamlit 1.58.
+starlette==1.3.1
+uvicorn==0.49.0
+
+numpy==2.2.6
+pandas==2.3.3
+scipy==1.15.3
+
+scikit-learn==1.7.2
+joblib==1.5.3
+
+matplotlib==3.10.9
+Pillow==12.2.0

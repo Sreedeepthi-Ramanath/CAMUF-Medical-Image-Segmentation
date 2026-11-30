@@ -1,0 +1,17 @@
+# Streamlit reads this file when the dashboard is started from the
+# repository root:  python -m streamlit run camuf_dashboard/app.py
+# Keep in sync with camuf_dashboard/.streamlit/config.toml.
+
+[client]
+toolbarMode = "viewer"
+
+[theme]
+base = "light"
+primaryColor = "#0e7c7b"
+backgroundColor = "#f4f8f8"
+secondaryBackgroundColor = "#e8f1f1"
+textColor = "#12282a"
+font = "sans serif"
+
+[browser]
+gatherUsageStats = false

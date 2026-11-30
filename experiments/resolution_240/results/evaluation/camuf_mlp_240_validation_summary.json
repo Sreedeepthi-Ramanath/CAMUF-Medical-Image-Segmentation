@@ -1,0 +1,41 @@
+{
+    "resolution": 240,
+    "best_epoch": 16,
+    "validation_auroc": 0.995384177157698,
+    "validation_weighted_auprc": 0.3828161487451215,
+    "validation_brier_score": 0.0018637009197846055,
+    "validation_ece": 0.0006299611990775904,
+    "validation_log_loss": 0.006645615749116327,
+    "selected_threshold": 0.30307023411371237,
+    "threshold_precision": 0.37821680307388306,
+    "threshold_recall": 0.5581685900688171,
+    "threshold_f1": 0.4509013891220093,
+    "threshold_specificity": 0.9976768493652344,
+    "feature_names": [
+        "mc_calibrated_error_probability",
+        "tta_calibrated_error_probability",
+        "ensemble_calibrated_error_probability",
+        "reference_segmentation_probability",
+        "reference_entropy",
+        "reference_confidence_margin",
+        "prediction_disagreement",
+        "calibrated_uncertainty_disagreement",
+        "boundary_proximity",
+        "local_mean_mc_probability",
+        "local_mean_tta_probability",
+        "local_mean_ensemble_probability",
+        "flair_gradient_magnitude"
+    ],
+    "hidden_layers": [
+        32,
+        16
+    ],
+    "dropout": 0.2,
+    "batch_size": 4096,
+    "learning_rate": 0.001,
+    "weight_decay": 0.0001,
+    "training_samples": 1433264,
+    "validation_samples": 751285,
+    "training_true_error_rate": 0.0029838607689103135,
+    "validation_true_error_rate": 0.002525291051808946
+}
