@@ -1,32 +1,41 @@
 # CAMUF: Calibrated Adaptive Multi-source Uncertainty Fusion
 
-### Uncertainty-Aware Brain Tumor Segmentation Using Multi-Modal MRI
+### Uncertainty-Aware Brain Tumor Segmentation Using Multimodal MRI
 
-**Research Project | Medical Image Processing | Julius-Maximilians-Universität Würzburg**
+![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white) ![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?logo=pytorch&logoColor=white) ![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?logo=streamlit&logoColor=white)
 
-CAMUF is a research project focused on improving the reliability and interpretability of deep learning-based brain tumor segmentation through uncertainty estimation, calibration, and multi-source uncertainty fusion.
+**Collaborative university research project | Julius-Maximilians-Universität Würzburg | 2026**
 
-The project investigates whether combining complementary uncertainty estimators can improve the identification of segmentation errors and help prioritize potentially unreliable regions for human review.
+CAMUF investigates how calibrated Monte Carlo Dropout, enhanced test-time augmentation and deep ensemble uncertainty can be fused with a lightweight MLP to identify segmentation errors and prioritize human review.
 
----
+## Research highlights
+
+- Four MRI modalities, U-Net segmentation and learned uncertainty fusion.
+- Resolution comparison, frozen external validation on BraTS-Africa and exploratory pediatric evaluation.
+- Interactive Streamlit research dashboard.
+
+| Error detection experiment | Reported AUPRC |
+|---|---:|
+| Adult BraTS 2023, 128 × 128 | 0.325 |
+| Adult BraTS 2023, 240 × 240 | 0.317 |
+| BraTS-Africa, without retraining | 0.342 |
+
+Reviewing the 1% highest-ranked pixels captured approximately 74% of segmentation errors on the adult test cohort and 60% on BraTS-Africa. These are retrospective research results, not evidence of clinical effectiveness or superiority on every metric.
 
 ## For Reviewers
 
-A quick guide to the submission.
-
-| What | Where |
+| Resource | Location |
 |---|---|
-| **Handover** (all links: presentation, report, report ZIP, datasets, models, code) | [`HANDOVER.md`](HANDOVER.md) |
-| **Project report** (PDF and LaTeX source) | [`CAMUF_Report_Revised/thesis.pdf`](CAMUF_Report_Revised/thesis.pdf) (LaTeX source in the same folder) |
-| **Presentation** | [`CAMUF_Presentation_Final_draft.pdf`](CAMUF_Presentation_Final_draft.pdf) (PDF) · [`CAMUF_Presentation_Final_draft.pptx`](CAMUF_Presentation_Final_draft.pptx) (PowerPoint) |
-| **Headline results** | [Key Results](#key-results) below, with source files for every number |
-| **Dashboard** | Screenshots in [Dashboard Preview](#dashboard-preview); to run it yourself, see [Viewing the Dashboard](#viewing-the-dashboard) (about five minutes, no GPU) |
-| **Code**, in execution order | [Running the Pipeline](#running-the-pipeline); each folder has its own README |
-| **Literature survey** | [`docs/README.md`](docs/README.md) |
-
-**In one sentence:** fusing calibrated MC Dropout, test-time augmentation and Deep Ensemble uncertainty with a small MLP (CAMUF) gives the best segmentation-error detection by AUPRC: 0.325 on the adult BraTS 2023 test cohort, 0.317 at 240 × 240 and 0.342 on BraTS-Africa without retraining. On the adult test cohort, reviewing the 1% most suspicious pixels finds about 74% of all segmentation errors (about 60% on BraTS-Africa).
+| Research report | [Report PDF](CAMUF_Report_Revised/thesis.pdf) |
+| Presentation | [Presentation PDF](CAMUF_Presentation_Final_draft.pdf) |
+| Results | [Key Results](#key-results) |
+| Dashboard | [Dashboard Preview](#dashboard-preview) |
+| Implementation | [Running the Pipeline](#running-the-pipeline) |
+| Literature survey | [Research documentation](docs/README.md) |
 
 [![CAMUF dashboard home page](docs/dashboard/01-home.png)](#dashboard-preview)
+
+**Research use only:** Not clinically validated or approved for diagnosis or treatment.
 
 ### Viewing the Dashboard
 
@@ -34,7 +43,7 @@ A quick guide to the submission.
 
 **Live on your own computer:** about five minutes and 600 MB of disk space. No GPU and no PyTorch are needed. You need Python 3.10 or newer; the steps were tested on Windows with Python 3.10 and 3.12.
 
-1. Get the code. On this GitLab page, click **Code → Download source code → zip** and unzip it, or clone the repository:
+1. Get the code. On the GitHub repository page, click **Code → Download ZIP** and unzip it, or clone the repository:
 
    ```bash
    git clone https://github.com/Sreedeepthi-Ramanath/Uncertainity_aware_Medical_imaage_segmentation.git
@@ -90,7 +99,7 @@ A quick guide to the submission.
 - [Reproducibility](#reproducibility)
 - [Research Status and Future Work](#research-status-and-future-work)
 - [Intended Use and Limitations](#intended-use-and-limitations)
-- [Acknowledgments](#acknowledgments)
+- [Acknowledgements](#acknowledgements)
 
 ---
 
@@ -213,7 +222,7 @@ Additional experiments investigate performance on datasets with different charac
 
 These experiments help investigate how segmentation and uncertainty estimation behave under dataset shifts.
 
-**Dataset availability:** MRI datasets and large preprocessed arrays are not included in this GitLab repository. Dataset access must be obtained separately through the appropriate providers.
+**Dataset availability:** MRI datasets and large preprocessed arrays are not included in this GitHub repository. Dataset access must be obtained separately through the appropriate providers.
 
 ## Methodology
 
@@ -479,7 +488,6 @@ uncertainty-aware-medical-image-segmentation/
 ├── CAMUF_Report_Revised/                # Report: LaTeX source and thesis.pdf
 ├── CAMUF_Presentation_Final_draft.pdf   # Final presentation (PDF)
 ├── CAMUF_Presentation_Final_draft.pptx  # Final presentation (PowerPoint)
-├── HANDOVER.md                          # Deliverables and where the trained models live
 ├── brats2023_2017_gli_mapping.xlsx      # BraTS 2023 GLI ↔ 2017–2021 case IDs, cohort, site
 ├── synapse_metadata_manifest.tsv        # Synapse manifest for the BraTS 2023 GLI data archives
 ├── requirements.txt
@@ -553,7 +561,7 @@ Streamlit prints a local URL (by default `http://localhost:8501`). The dashboard
 
 **Important:** The dashboard visualizes saved research predictions and experimental outputs. It does not run fresh MRI inference.
 
-Pages that show images and uncertainty maps need local artifacts that are not in GitLab:
+Pages that show images and uncertainty maps need local artifacts that are not included in the repository:
 
 | Page | Local data required |
 |---|---|
@@ -610,7 +618,7 @@ external_validation/brats_africa/results/camuf_frozen/probabilities/
 
 Model weights (`*.pth`, `*.pt`, `*.ckpt`), fitted models (`*.joblib`, `*.pkl`), arrays (`*.npy`, `*.npz`) and NIfTI volumes (`*.nii`, `*.nii.gz`) are always excluded by `.gitignore`.
 
-The BraTS 2023 GLI data can be requested through [Synapse](https://www.synapse.org/). `synapse_metadata_manifest.tsv` lists the archives that were used.
+The BraTS 2023 GLI data can be requested through [Synapse](https://www.synapse.org/). The original dataset manifest and identifier mapping are excluded from this release.
 
 A complete environment specification and end-to-end reproduction guide are planned as future improvements.
 
