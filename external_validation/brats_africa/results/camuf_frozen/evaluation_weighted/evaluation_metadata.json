@@ -1,0 +1,12 @@
+{
+  "dataset": "BraTS-Africa Glioma95",
+  "slices": 7058,
+  "total_pixels": 115638272,
+  "total_errors": 628675,
+  "error_prevalence": 0.005436565153792682,
+  "sampled_pixels": 1966089,
+  "sampling_per_class_per_slice": 200,
+  "random_seed": 42,
+  "target": "Deep Ensemble segmentation error at threshold 0.5",
+  "camuf_threshold": 0.268023
+}

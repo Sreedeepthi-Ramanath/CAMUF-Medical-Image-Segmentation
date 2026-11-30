@@ -1,0 +1,181 @@
+
+%!TEX root = thesis.tex
+
+\chapter{Related Work}
+\label{ch:relatedwork}
+
+Three lines of work bear on Calibrated Adaptive Multi-source Uncertainty Fusion (CAMUF): methods that estimate uncertainty in medical image segmentation, studies of how such estimates should be evaluated and calibrated, and recent methods that add spatial or image-derived information. This chapter covers each in turn, compares the studies, and ends with the gap and research question that CAMUF addresses.
+
+\section{Uncertainty Estimation in Medical Image Segmentation}
+\label{sec:related_uncertainty}
+
+Deep learning has substantially improved automated medical image segmentation, but an accurate prediction does not come with a reliable confidence estimate. Segmentation models face ambiguous boundaries, image noise, and data whose distribution differs from that seen during training, which is why uncertainty estimation has become an active research topic.
+
+Huang et al.~\cite{huang2024uncertainty} review uncertainty quantification in medical image analysis, covering probabilistic and non-probabilistic approaches. They describe a wide variety of methods and argue that a method should be chosen to suit the intended application. Ziaee and Ovens~\cite{ziaee2026survey} group segmentation uncertainty methods into Bayesian approaches, ensemble methods, deterministic techniques, test-time augmentation, and hybrid approaches, with foundation-model-based methods as a separate cross-cutting category, and note that calibration, interpretability, computational cost, and generalization remain open problems.
+
+\subsection{Sampling-Based and Ensemble Approaches}
+
+Monte Carlo (MC) Dropout, introduced by Gal and Ghahramani~\cite{gal2016dropout}, approximates Bayesian inference by running repeated stochastic forward passes with dropout left on. Any network with dropout layers can therefore produce uncertainty estimates without training a collection of independent models. The estimate depends on the architecture, the dropout configuration, and the number of samples, so the resulting predictive variance should not be read as a calibrated probability of segmentation error.
+
+Deep Ensembles, studied by Lakshminarayanan et al.~\cite{lakshminarayanan2017simple}, combine independently trained models and use the disagreement between their predictions as a measure of uncertainty. They need more training and storage than a single stochastic network, but they are a practical way to study predictive variability.
+
+Test-Time Augmentation (TTA) measures how consistent a prediction remains under transformations of the input image \cite{ayhan2018tta,wang2019aleatoric}. Wang et al.~\cite{wang2019aleatoric} formulate it for medical image segmentation as an estimate of aleatoric uncertainty. TTA does not necessarily need additional trained models, although the choice of transformations affects the estimate.
+
+The three approaches are complementary in that they introduce prediction variability through different mechanisms. For this reason the project compares MC Dropout, enhanced TTA, and Deep Ensembles.
+
+\section{Systematic Evaluation, Calibration, and Failure Detection}
+\label{sec:related_evaluation}
+
+A central question in uncertainty quantification is whether an estimate is useful for a particular downstream task. An uncertainty map can look interpretable and still fail to identify incorrect predictions.
+
+\subsection{The ValUES Evaluation Framework}
+
+Kahl et al.~\cite{kahl2024values} introduce ValUES, a framework for the systematic validation of uncertainty estimation methods in semantic segmentation. They combine controlled experiments, ablations of method components, and several downstream applications: failure detection, calibration, out-of-distribution detection, active learning, and ambiguity modeling. Their results show that the performance of an uncertainty method depends on the application and on how uncertainty scores are aggregated. Ensembles behave comparatively robustly across several evaluation settings, while TTA offers a less computationally demanding alternative.
+
+For CAMUF this means that uncertainty methods should be judged neither by qualitative heatmaps nor by a single summary statistic, but by metrics that match the intended task, applied to individual methods and to their combinations. CAMUF is therefore evaluated on pixelwise segmentation-error detection, and the individual uncertainty sources are compared with the learned fusion.
+
+\subsection{Clinical-Oriented Uncertainty Evaluation}
+
+Li et al.~\cite{li2025evaluation} evaluate uncertainty estimation methods for medical image segmentation with a view to clinical deployment. They propose an evaluation framework and examine several methods in relation to practical decision-making, asking whether uncertainty estimates can support reliability-related decisions instead of treating a visualization as sufficient evidence of usefulness. CAMUF follows the same reasoning in its use of error-detection metrics and risk--coverage analysis: rather than judging an uncertainty map by its appearance, it tests whether the scores separate erroneous segmentation pixels from correctly classified ones. Pixelwise error detection is only a first step in assessing reliability, though, and does not show that a system improves clinical decisions or patient outcomes.
+
+\subsection{Confidence Calibration}
+
+Guo et al.~\cite{guo2017calibration} show that modern neural networks can produce poorly calibrated confidence estimates and study post-hoc calibration methods. Calibration matters when uncertainty estimates from different methods are combined. Raw MC Dropout variance, TTA variance, and ensemble disagreement can have different distributions and numerical ranges, so combining them directly makes the fusion sensitive to differences in scale.
+
+CAMUF calibrates each uncertainty source against observed segmentation errors before fusion. This differs from calibrating segmentation confidence alone, because the target event is pixelwise segmentation error. Calibrated input features do not guarantee a calibrated fusion output, so the quality of the final risk estimates has to be checked separately.
+
+\subsection{Uncertainty for Brain Tumor Segmentation and Quality Prediction}
+
+Jungo and Reyes~\cite{jungo2019assessing} compare softmax entropy, MC Dropout, aleatoric uncertainty, an ensemble, and auxiliary networks for a U-Net on BraTS 2018 whole-tumor segmentation and on ISIC 2017 skin lesions. The methods were well calibrated over the whole dataset but often miscalibrated for individual subjects, and the ensemble was the most reliable overall. Jungo et al.~\cite{jungo2020analyzing} extend this study on BraTS 2018. They find that voxel-wise uncertainty locates segmentation errors poorly, while uncertainty aggregated per subject detects failed segmentations reasonably well. Mehrtash et al.~\cite{mehrtash2020confidence} show that segmentation networks trained with Dice loss are poorly calibrated and overconfident, and that ensembling improves calibration on brain, heart, and prostate segmentation. The QU-BraTS challenge~\cite{mehta2022qubrats} scored the uncertainty maps of 14 teams with a measure that rewards uncertainty on incorrect voxels and penalizes uncertainty on correct ones; the uncertainty ranking differed from the segmentation ranking.
+
+DeVries and Taylor~\cite{devries2018leveraging} feed per-pixel uncertainty maps from a segmentation network into a second network that predicts image-level segmentation quality on skin-lesion images, and find that the uncertainty input clearly improves quality prediction.
+
+These studies are the closest to this project. They compare the same families of uncertainty methods for brain tumor segmentation, and Jungo et al.\ report that pixelwise error localization is hard, which is consistent with the modest AUPRC values in Chapter~\ref{ch:evaluation}. CAMUF follows DeVries and Taylor in learning a model on top of uncertainty maps, but it predicts pixel-level error and combines several calibrated sources with spatial features.
+
+\section{Structural and Uncertainty-Supervised Approaches}
+\label{sec:related_structural}
+
+Conventional uncertainty estimation methods often work on pixelwise predictions or their variability alone. Recent research asks whether spatial, anatomical, and image-derived information can add context for interpreting uncertainty.
+
+\subsection{Structural Uncertainty Estimation Using Active Shape Models}
+
+Yang et al.~\cite{yang2025structural} propose Structural Uncertainty Estimation for Medical Image Segmentation (SU-ASM), which combines convolutional neural networks with Active Shape Models. The method brings in global structural information through shape representations and boundary-related processing, and uses shape-model fitting, rather than pixelwise prediction variability alone, to obtain segmentation results and structural uncertainty estimates. The study shows that anatomical structure matters when estimating segmentation uncertainty.
+
+CAMUF takes from this work the idea of using spatial context, but its approach is substantially different. It uses no Active Shape Models and enforces no global shape constraints; local boundary proximity and image-derived information enter only as features of a post-hoc error-risk estimation model. SU-ASM is not an implementation component of CAMUF.
+
+\subsection{Uncertainty-Supervised Evidential Segmentation}
+
+Li et al.~\cite{li2025sure} introduce Uncertainty-Supervised Interpretable and Robust Evidential Segmentation (SURE), which supervises uncertainty explicitly through its relationships with image gradients, boundaries, and noise. Through these uncertainty-related supervision objectives, SURE aims to make uncertainty estimates more interpretable and robust. The underlying argument is that uncertainty should follow actual image and segmentation characteristics instead of being an incidental by-product of model predictions.
+
+CAMUF shares the view that boundary and image-gradient information is informative, but uses it differently. It does not reproduce SURE's evidential formulation or its uncertainty-supervision losses. Boundary proximity and image-gradient magnitude are instead inputs to a learned fusion network, together with calibrated uncertainty estimates and prediction-derived features. In short, SURE learns uncertainty within an evidential segmentation framework, whereas CAMUF estimates segmentation-error risk post hoc from multiple uncertainty sources.
+
+\section{Comparative Analysis of Existing Research}
+\label{sec:related_comparison}
+
+The reviewed studies cover different parts of the problem. Some establish general principles of uncertainty estimation, others develop evaluation methods, and recent ones add spatial or structural information. Table~\ref{tab:related_work_comparison} lists the main contribution of each study and its relation to CAMUF.
+
+
+\begin{table}[!htbp]
+\centering
+\caption{Comparison of selected studies and their relevance to CAMUF.}
+\label{tab:related_work_comparison}
+
+\small
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{5pt}
+
+\begin{tabularx}{\textwidth}{
+    >{\raggedright\arraybackslash}p{0.22\textwidth}
+    >{\raggedright\arraybackslash}X
+    >{\raggedright\arraybackslash}X
+}
+\toprule
+\textbf{Study} &
+\textbf{Main contribution} &
+\textbf{Relevance to CAMUF} \\
+\midrule
+
+Huang et al.~\cite{huang2024uncertainty} (2024) &
+Review of uncertainty quantification in medical image analysis &
+Comparison of several uncertainty approaches \\
+
+\addlinespace
+
+Kahl et al.~\cite{kahl2024values} (2024), ValUES &
+Systematic evaluation of uncertainty estimation methods &
+Task-specific failure detection, calibration, and comparison \\
+
+\addlinespace
+
+Jungo et al.~\cite{jungo2019assessing,jungo2020analyzing} (2019, 2020) &
+Comparison of uncertainty methods for brain tumor segmentation &
+Same uncertainty families; difficulty of pixelwise error localization \\
+
+\addlinespace
+
+Mehrtash et al.~\cite{mehrtash2020confidence} (2020) &
+Calibration of segmentation networks through ensembling &
+Calibration of segmentation uncertainty \\
+
+\addlinespace
+
+Mehta et al.~\cite{mehta2022qubrats} (2022), QU-BraTS &
+Challenge benchmark of uncertainty for brain tumor segmentation &
+Scoring uncertainty against segmentation errors \\
+
+\addlinespace
+
+DeVries and Taylor~\cite{devries2018leveraging} (2018) &
+Learned segmentation-quality prediction from uncertainty maps &
+Learning on top of uncertainty estimates \\
+
+\addlinespace
+
+Li et al.~\cite{li2025evaluation} (2025), CMIG &
+Evaluation of uncertainty methods for clinical deployment &
+Error detection and selective review \\
+
+\addlinespace
+
+Yang et al.~\cite{yang2025structural} (2025), SU-ASM &
+Structural uncertainty estimation using CNNs and Active Shape Models &
+Use of spatial information \\
+
+\addlinespace
+
+Li et al.~\cite{li2025sure} (2025), SURE &
+Uncertainty-supervised evidential segmentation &
+Boundary and image-gradient features \\
+
+\addlinespace
+
+Ziaee and Ovens~\cite{ziaee2026survey} (2026) &
+Survey of uncertainty quantification methods and evaluation &
+Context for calibration and multi-source estimation \\
+
+\midrule
+
+\textbf{CAMUF (2026)} &
+Calibrated multi-source fusion for pixelwise error-risk estimation &
+Investigates complementary uncertainty and spatial features \\
+
+\bottomrule
+\end{tabularx}
+\end{table}
+
+
+The table shows conceptual connections, not performance comparisons. The studies differ in architectures, datasets, prediction targets, and evaluation protocols, so their published results cannot be read as a controlled quantitative ranking against CAMUF.
+
+\section{Research Gap and Positioning of CAMUF}
+\label{sec:related_gap}
+
+The reviewed work establishes three points. MC Dropout, TTA, and Deep Ensembles generate predictive variability through different mechanisms and may therefore carry complementary information, but the usefulness of their outputs has to be evaluated for the intended task. Uncertainty quality is task-dependent, so detecting segmentation failures requires relating uncertainty scores to observed prediction errors. Image characteristics and spatial information can make uncertainty maps easier to interpret. What these studies do not establish is how calibrated MC Dropout, TTA, and Deep Ensemble uncertainty, combined with spatial features, performs for pixelwise segmentation-error detection in the experimental setting considered here, and whether learned multi-source fusion adds information beyond the individual uncertainty estimators. This leads to the research question of the project: can multiple calibrated uncertainty sources be combined with prediction-derived and spatial features to produce informative pixelwise segmentation-error risk estimates?
+
+CAMUF addresses this question with a post-hoc fusion framework. Each uncertainty source is calibrated against segmentation-error indicators, and a learned multilayer perceptron combines thirteen pixelwise features: calibrated MC Dropout, TTA, and ensemble uncertainty estimates; segmentation probability and confidence information; disagreement measures; boundary proximity; local prediction statistics; and image-gradient magnitude. The experiments also examine image resolution and external validation on BraTS-Africa, with trained components kept fixed during external evaluation.
+
+CAMUF is thus a study of supervised uncertainty fusion for segmentation-error detection, and its contribution lies in the particular combination of calibration, complementary uncertainty estimates, spatial features, and task-specific evaluation. This does not imply that uncertainty fusion is unprecedented or that CAMUF is universally superior to existing approaches; such conclusions would require broader controlled comparisons than this study provides.
+
+\section{Chapter Summary}
+\label{sec:related_summary}
+
+The literature supports comparing complementary uncertainty sources and evaluating them against actual segmentation errors, and recent structural and uncertainty-supervised methods show that spatial and image-derived information is useful for interpreting uncertainty. CAMUF builds on these results by treating calibrated multi-source uncertainty fusion as a post-hoc pixelwise error-risk estimation problem. The next chapter presents its architecture, feature representation, calibration strategy, and learned fusion method.

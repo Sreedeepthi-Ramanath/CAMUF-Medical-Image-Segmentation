@@ -1,0 +1,37 @@
+{
+  "dataset": "BraTS-PEDs-v1 pilot30",
+  "external_slice_count": 1534,
+  "reference_segmentation": "deep_ensemble_mean_prediction",
+  "reference_threshold": 0.5,
+  "error_target": "deep_ensemble_reference_prediction != ground_truth",
+  "feature_count": 13,
+  "feature_names": [
+    "mc_calibrated_error_probability",
+    "tta_calibrated_error_probability",
+    "ensemble_calibrated_error_probability",
+    "reference_segmentation_probability",
+    "reference_entropy",
+    "reference_confidence_margin",
+    "prediction_disagreement",
+    "calibrated_uncertainty_disagreement",
+    "boundary_proximity",
+    "local_mean_mc_probability",
+    "local_mean_tta_probability",
+    "local_mean_ensemble_probability",
+    "flair_gradient_magnitude"
+  ],
+  "local_window_size": 5,
+  "frozen_adult_calibrators": {
+    "mc_dropout": "results/calibrators/mc_dropout_calibrator.joblib",
+    "tta": "results/calibrators/tta_calibrator.joblib",
+    "deep_ensemble": "results/calibrators/deep_ensemble_calibrator.joblib"
+  },
+  "frozen_adult_scaler": "results/camuf/models/camuf_mlp_scaler.joblib",
+  "frozen_adult_camuf_mlp": "results/camuf/models/camuf_mlp_best.pth",
+  "ped_total_pixels": 25133056,
+  "ped_error_pixels": 1868277,
+  "ped_error_prevalence": 0.0743354489004441,
+  "external_retraining": false,
+  "external_recalibration": false,
+  "external_threshold_tuning": false
+}

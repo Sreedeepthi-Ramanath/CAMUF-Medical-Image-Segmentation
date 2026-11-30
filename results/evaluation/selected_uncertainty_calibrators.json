@@ -1,0 +1,32 @@
+{
+    "mc_dropout": {
+        "selected_calibrator": "isotonic",
+        "raw_auroc": 0.9952466917010713,
+        "calibrated_auroc": 0.9952457356426636,
+        "brier_score": 0.0018849015228673011,
+        "ece": 0.000502384449505852,
+        "log_loss": 0.006841936025746618,
+        "training_true_error_rate": 0.0029115436801185057,
+        "validation_true_error_rate": 0.0024934515363182665
+    },
+    "tta": {
+        "selected_calibrator": "isotonic",
+        "raw_auroc": 0.993585686154254,
+        "calibrated_auroc": 0.9937756221469725,
+        "brier_score": 0.002115768995190122,
+        "ece": 0.0004114079118930706,
+        "log_loss": 0.007637314454241605,
+        "training_true_error_rate": 0.0029328367876551064,
+        "validation_true_error_rate": 0.002586885577743587
+    },
+    "deep_ensemble": {
+        "selected_calibrator": "isotonic",
+        "raw_auroc": 0.9948879209743473,
+        "calibrated_auroc": 0.9948871420631428,
+        "brier_score": 0.0019373467061775107,
+        "ece": 0.00040467100920787546,
+        "log_loss": 0.00697690516513864,
+        "training_true_error_rate": 0.002833933899220005,
+        "validation_true_error_rate": 0.0025047141261765617
+    }
+}

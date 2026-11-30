@@ -1,0 +1,13 @@
+{
+  "dataset": "BraTS-PEDs-v1 pilot30",
+  "slices": 1534,
+  "pixels": 25133056,
+  "error_pixels": 1868277,
+  "error_prevalence": 0.0743354489004441,
+  "target_definition": "Deep Ensemble prediction >= 0.5 != ground truth",
+  "camuf_threshold_source": "Frozen Adult validation threshold",
+  "camuf_threshold": 0.268023,
+  "external_retraining": false,
+  "external_recalibration": false,
+  "external_threshold_tuning": false
+}

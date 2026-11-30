@@ -1,0 +1,17 @@
+{
+  "resolution": 240,
+  "ensemble_seed": 999,
+  "split_seed": 42,
+  "train_patients": 787,
+  "validation_patients": 88,
+  "training_slices": 51319,
+  "validation_slices": 5666,
+  "epochs": 20,
+  "batch_size": 4,
+  "learning_rate": 0.0001,
+  "dropout": 0.2,
+  "best_epoch": 15,
+  "best_validation_dice": 0.8653657097610851,
+  "runtime_minutes": 85.44369392792383,
+  "checkpoint": "/a/mm/checkpoints/unet_240_ensemble_seed999.pth"
+}

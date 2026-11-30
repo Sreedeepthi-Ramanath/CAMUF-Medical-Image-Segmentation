@@ -1,0 +1,74 @@
+{
+    "MC Dropout": {
+        "global": {
+            "number_of_slices": 16434,
+            "mean_slice_dice": 0.843721935317284,
+            "sampled_global_error_auroc": 0.9903319825832463,
+            "sampled_pixels": 9079234,
+            "total_pixels": 269254656,
+            "error_pixels": 863783,
+            "error_rate": 0.003208052231416195,
+            "uncertainty_on_errors": 0.04204166792478877,
+            "uncertainty_on_correct": 0.0002178016659568968,
+            "error_correct_ratio": 193.02730099448166
+        },
+        "regional": {
+            "regional_error_auroc": 0.8665599505923184,
+            "sampled_pixels": 7513684,
+            "boundary_pixels": 12388351,
+            "boundary_error_pixels": 863783,
+            "boundary_error_rate": 0.06972542189029032,
+            "regional_uncertainty_on_errors": 0.04204166792478877,
+            "regional_uncertainty_on_correct": 0.004660100264011241,
+            "regional_error_correct_ratio": 9.021623041127283
+        }
+    },
+    "TTA": {
+        "global": {
+            "number_of_slices": 16434,
+            "mean_slice_dice": 0.847015128392204,
+            "sampled_global_error_auroc": 0.9895058200785793,
+            "sampled_pixels": 9080952,
+            "total_pixels": 269254656,
+            "error_pixels": 865520,
+            "error_rate": 0.0032145033733418523,
+            "uncertainty_on_errors": 0.034285196079044754,
+            "uncertainty_on_correct": 0.0003637811262240452,
+            "error_correct_ratio": 94.24676959101625
+        },
+        "regional": {
+            "regional_error_auroc": 0.8318300906646814,
+            "sampled_pixels": 7534435,
+            "boundary_pixels": 12443151,
+            "boundary_error_pixels": 865520,
+            "boundary_error_rate": 0.0695579439645151,
+            "regional_uncertainty_on_errors": 0.034285196079044754,
+            "regional_uncertainty_on_correct": 0.007952472377371192,
+            "regional_error_correct_ratio": 4.31126251658443
+        }
+    },
+    "Deep Ensemble": {
+        "global": {
+            "number_of_slices": 16434,
+            "mean_slice_dice": 0.8491343762760177,
+            "sampled_global_error_auroc": 0.9913773646147214,
+            "sampled_pixels": 9056107,
+            "total_pixels": 269254656,
+            "error_pixels": 841010,
+            "error_rate": 0.0031234743067915603,
+            "uncertainty_on_errors": 0.0318976305975109,
+            "uncertainty_on_correct": 0.00014109228988930884,
+            "error_correct_ratio": 226.07635326111156
+        },
+        "regional": {
+            "regional_error_auroc": 0.8616692393745949,
+            "sampled_pixels": 7497010,
+            "boundary_pixels": 12382256,
+            "boundary_error_pixels": 841010,
+            "boundary_error_rate": 0.06792057925470124,
+            "regional_uncertainty_on_errors": 0.0318976305975109,
+            "regional_uncertainty_on_correct": 0.0029491022724771414,
+            "regional_error_correct_ratio": 10.816047610279032
+        }
+    }
+}

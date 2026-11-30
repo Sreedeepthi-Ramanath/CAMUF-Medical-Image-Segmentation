@@ -1,0 +1,23 @@
+{
+  "method": "CAMUF-MLP",
+  "evaluation_scope": "all pixels from the untouched test cohort",
+  "test_slice_count": 16434,
+  "total_pixels": 269254656,
+  "true_error_pixels": 841010,
+  "true_correct_pixels": 268413646,
+  "true_error_rate": 0.0031234743067915603,
+  "brier_score": 0.0024693105748000168,
+  "ece": 0.007583039154259867,
+  "ece_bins": 15,
+  "selected_threshold": 0.2680234113712375,
+  "precision": 0.37552446483959195,
+  "recall": 0.4383515059273968,
+  "f1": 0.40451302308356996,
+  "specificity": 0.9977159991336655,
+  "false_positive_rate": 0.0022840008663344933,
+  "flagged_pixel_fraction": 0.0036460465144194203,
+  "true_positive": 368658,
+  "false_positive": 613057,
+  "true_negative": 267800589,
+  "false_negative": 472352
+}

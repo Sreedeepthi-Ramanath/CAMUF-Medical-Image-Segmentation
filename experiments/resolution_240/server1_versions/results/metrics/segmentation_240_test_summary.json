@@ -1,0 +1,31 @@
+{
+  "experiment": "240x240 native-resolution multimodal 2D U-Net",
+  "resolution": [
+    240,
+    240
+  ],
+  "modalities": [
+    "FLAIR",
+    "T1",
+    "T1ce",
+    "T2"
+  ],
+  "threshold": 0.5,
+  "test_patients": 251,
+  "test_slices": 16434,
+  "mean_slice_dice": 0.856753875106004,
+  "median_slice_dice": 0.9418773002326906,
+  "mean_patient_dice": 0.9184324938911308,
+  "std_patient_dice": 0.08508445673100268,
+  "global_dice": 0.9373099737303106,
+  "global_iou": 0.8820163458393463,
+  "global_precision": 0.9468038758791862,
+  "global_recall": 0.9280045780907734,
+  "global_specificity": 0.9985716499588829,
+  "total_tp": 23423036,
+  "total_fp": 1316022,
+  "total_fn": 1817180,
+  "total_tn": 920042162,
+  "inference_seconds": 65.45783519744873,
+  "inference_minutes": 1.0909639199574788
+}

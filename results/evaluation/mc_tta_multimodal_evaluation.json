@@ -1,0 +1,52 @@
+{
+    "mc_dropout": {
+        "global": {
+            "number_of_slices": 16434,
+            "mean_slice_dice": 0.8437219353172833,
+            "sampled_global_error_auroc": 0.9903025112438352,
+            "sampled_pixels": 17297783,
+            "total_pixels": 269254656,
+            "error_pixels": 863783,
+            "error_rate": 0.003208052231416195,
+            "uncertainty_on_errors": 0.04204166792478877,
+            "uncertainty_on_correct": 0.0002178016659568968,
+            "error_correct_ratio": 193.02730099448166
+        },
+        "regional": {
+            "used_slices": 16364,
+            "sampled_pixels": 7921487,
+            "total_regional_pixels": 14369626,
+            "total_regional_errors": 863783,
+            "regional_error_rate": 0.060111724550103114,
+            "regional_error_auroc": 0.8792684299763421,
+            "regional_uncertainty_on_errors": 0.04204166792478877,
+            "regional_uncertainty_on_correct": 0.00404269900486747,
+            "regional_error_correct_ratio": 10.399405907729111
+        }
+    },
+    "tta": {
+        "global": {
+            "number_of_slices": 16434,
+            "mean_slice_dice": 0.8470151283922055,
+            "sampled_global_error_auroc": 0.9895111669930344,
+            "sampled_pixels": 17299520,
+            "total_pixels": 269254656,
+            "error_pixels": 865520,
+            "error_rate": 0.0032145033733418523,
+            "uncertainty_on_errors": 0.034285196079044754,
+            "uncertainty_on_correct": 0.0003637811262240452,
+            "error_correct_ratio": 94.24676959101625
+        },
+        "regional": {
+            "used_slices": 16363,
+            "sampled_pixels": 7942530,
+            "total_regional_pixels": 14430740,
+            "total_regional_errors": 865520,
+            "regional_error_rate": 0.05997752021032878,
+            "regional_error_auroc": 0.8492644304392429,
+            "regional_uncertainty_on_errors": 0.034285196079044754,
+            "regional_uncertainty_on_correct": 0.006825862869638875,
+            "regional_error_correct_ratio": 5.022836926086062
+        }
+    }
+}

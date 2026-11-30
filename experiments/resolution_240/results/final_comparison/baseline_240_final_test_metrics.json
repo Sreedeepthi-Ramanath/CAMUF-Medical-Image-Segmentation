@@ -1,0 +1,44 @@
+[
+  {
+    "Method": "MC Dropout",
+    "Test slices": 16434,
+    "Mean Dice": 0.855558582709318,
+    "True error rate": 0.003349560911998161,
+    "Weighted sampled error rate": 0.003349560911998162,
+    "Raw AUROC": 0.9871853384711125,
+    "Raw AUPRC": 0.3085440612458561,
+    "Calibrated AUROC": 0.9884551343964705,
+    "Calibrated AUPRC": 0.3047806461714207,
+    "Brier Score": 0.0026070513585862696,
+    "ECE": 0.0001958588011842568,
+    "Calibrator": "isotonic"
+  },
+  {
+    "Method": "TTA",
+    "Test slices": 16434,
+    "Mean Dice": 0.8570040262156347,
+    "True error rate": 0.0032962088251997893,
+    "Weighted sampled error rate": 0.0032962088251997884,
+    "Raw AUROC": 0.9901916028735386,
+    "Raw AUPRC": 0.30491577071323295,
+    "Calibrated AUROC": 0.9901853691456939,
+    "Calibrated AUPRC": 0.3039692758287851,
+    "Brier Score": 0.0025722569475337804,
+    "ECE": 0.00016611995263973375,
+    "Calibrator": "isotonic"
+  },
+  {
+    "Method": "Deep Ensemble",
+    "Test slices": 16434,
+    "Mean Dice": 0.8595519121989069,
+    "True error rate": 0.0032262351172366232,
+    "Weighted sampled error rate": 0.0032262351172366193,
+    "Raw AUROC": 0.9901188626508767,
+    "Raw AUPRC": 0.2913070055810482,
+    "Calibrated AUROC": 0.9901177839867783,
+    "Calibrated AUPRC": 0.2922800071926773,
+    "Brier Score": 0.0025384221403320856,
+    "ECE": 0.00023312803530405545,
+    "Calibrator": "isotonic"
+  }
+]

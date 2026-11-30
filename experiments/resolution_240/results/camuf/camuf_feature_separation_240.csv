@@ -1,0 +1,14 @@
+Feature,Mean on errors,Mean on correct,Absolute difference
+mc_calibrated_error_probability,0.22322874,0.0023919698,0.22083677
+tta_calibrated_error_probability,0.22376531,0.0023572189,0.2214081
+ensemble_calibrated_error_probability,0.2409953,0.0022791494,0.23871616
+reference_segmentation_probability,0.48013,0.023967601,0.4561624
+reference_entropy,0.38839296,0.002257957,0.386135
+reference_confidence_margin,0.7492713,0.99896497,0.24969369
+prediction_disagreement,0.05843709,0.00034347008,0.05809362
+calibrated_uncertainty_disagreement,0.046156555,0.0007884559,0.045368098
+boundary_proximity,0.76004744,0.026663015,0.73338443
+local_mean_mc_probability,0.15000945,0.0025822415,0.14742722
+local_mean_tta_probability,0.14472507,0.002547496,0.14217757
+local_mean_ensemble_probability,0.15329395,0.0025037122,0.15079024
+flair_gradient_magnitude,0.38823026,0.07301722,0.31521305

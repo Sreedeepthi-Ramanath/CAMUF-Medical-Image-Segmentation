@@ -1,0 +1,122 @@
+
+%!TEX root = thesis.tex
+
+\chapter{Introduction}
+\label{ch:introduction}
+
+\section{Motivation}
+\label{sec:intro_motivation}
+
+Segmenting brain tumors in magnetic resonance imaging (MRI) is difficult because tumors vary widely in shape, size, location, and appearance. Accurate tumor delineation is needed for quantitative analysis, for monitoring disease, and for research that supports clinical assessment.
+
+Manual delineation requires specialist expertise and takes considerable time, particularly when many scans must be processed. Automated segmentation aims to reduce this workload. Convolutional neural networks such as U-Net learn hierarchical spatial representations from annotated images and have shown strong potential for medical image segmentation \cite{ronneberger2015unet}.
+
+The Brain Tumor Segmentation (BraTS) challenge provides multimodal MRI datasets and standardized benchmarks for developing and comparing such methods \cite{menze2015brats,bakas2017advancing,baid2021rsna}. Each case includes several MRI modalities that show different aspects of brain anatomy and tumor tissue, and combining them gives a segmentation model more information than any single sequence.
+
+Accuracy alone, however, does not show how far a model's output can be trusted. A network may produce a plausible-looking mask while misclassifying pixels where tissue contrast is weak, the tumor boundary is irregular, or the image differs from what the model saw during training. Looking at the predicted mask alone, such errors are hard to spot.
+
+Uncertainty estimation addresses this gap. Besides the segmentation, an uncertainty-aware system indicates where the prediction may be unreliable, which helps in analyzing model behavior and in deciding which regions deserve a closer look.
+
+Several methods estimate predictive uncertainty in deep networks. Monte Carlo (MC) Dropout keeps dropout active at inference and runs repeated forward passes \cite{gal2016dropout}. Test-Time Augmentation (TTA) measures how consistent the prediction is under transformations of the input \cite{ayhan2018tta,wang2019aleatoric}. Deep Ensembles measure the variability across independently trained models \cite{lakshminarayanan2017simple}.
+
+These methods capture different aspects of predictive variability and can assign different uncertainty values to the same region. Their raw estimates are also not directly comparable with each other and may not align well with actual segmentation errors. It is therefore worth studying how to combine them and how the combination relates to prediction errors.
+
+This project does so with Calibrated Adaptive Multi-source Uncertainty Fusion (CAMUF), a framework that combines several uncertainty estimates with image-derived features to estimate the risk of a segmentation error at each pixel.
+
+
+
+\section{Research Gap and Motivation for CAMUF}
+\label{sec:intro_research_gap}
+
+Recent work points out that the usefulness of an uncertainty estimate in medical image segmentation depends on how it relates to actual prediction errors, not only on its magnitude. Huang et al.~\cite{huang2024uncertainty} survey probabilistic and non-probabilistic uncertainty estimation methods and stress the importance of reliability assessment in medical image analysis.
+
+Kahl et al.~\cite{kahl2024values} propose the ValUES framework for evaluating uncertainty methods systematically on downstream tasks, including failure detection, calibration, and out-of-distribution detection. They also show that the choice of uncertainty aggregation matters and that which method works best depends on the evaluation setting.
+
+Li et al.~\cite{li2025evaluation} study uncertainty estimation with clinical deployment in mind. They argue that uncertainty estimates should be tested on practical reliability tasks instead of being judged only from qualitative uncertainty maps.
+
+Other work concerns the spatial and structural side of uncertainty. Yang et al.~\cite{yang2025structural} combine convolutional neural networks with active shape models to estimate structural uncertainty and show that global shape information is relevant for this purpose. Li et al.~\cite{li2025sure} instead supervise uncertainty using its relationships with image gradients, boundaries, and noise, with the aim of making uncertainty estimates more interpretable and robust.
+
+Three points follow from this literature for brain tumor segmentation. Different uncertainty methods may carry complementary information about reliability. Uncertainty estimates should be evaluated against observed segmentation errors. Spatial information, especially near segmentation boundaries, may add context that predictive variance alone does not provide.
+
+What these studies do not answer is how calibrated uncertainty estimates from MC Dropout, Test-Time Augmentation, and Deep Ensembles should be combined with spatial and image-derived information to estimate pixelwise error risk in multimodal brain tumor segmentation.
+
+CAMUF addresses this question. It leaves the segmentation architecture unchanged and instead fuses information post hoc: calibrated uncertainty estimates, prediction disagreement, boundary proximity, local prediction statistics, and image gradients. A multilayer perceptron maps these thirteen features to a pixelwise segmentation-error risk. It is compared with the individual uncertainty estimators.
+
+The project also examines whether the behavior of the framework changes with spatial resolution and on external brain tumor MRI data, using the BraTS-Africa cohort \cite{adewole2023bratsafrica,adewole2025bratsafricadataset}. The aim of these experiments is to find out where multi-source uncertainty fusion helps and where it does not, not to show that it is superior to existing approaches.
+
+
+\section{Problem Statement}
+\label{sec:intro_problem}
+
+Deep learning-based brain tumor segmentation is usually framed as pixelwise classification. Given a multimodal MRI image, a trained network predicts a probability map giving, for each pixel, the likelihood that it belongs to the tumor, and a fixed probability threshold turns this map into a binary mask.
+
+Metrics such as the Dice Similarity Coefficient summarize how well the predicted mask agrees with the reference mask. They do not say which individual pixels were misclassified.
+
+Uncertainty estimation methods attach an uncertainty value to each prediction, but uncertainty and segmentation error are related, not identical. High uncertainty does not always mean the prediction is wrong, and low uncertainty does not guarantee that it is right. A model can be confidently wrong, particularly on images whose characteristics differ from its training data. Simply averaging uncertainty maps therefore does not guarantee reliable error identification.
+
+The uncertainty methods also work on different principles. MC Dropout measures variability across stochastic forward passes, TTA measures sensitivity to input transformations, and Deep Ensembles measure disagreement among independently trained models. Their maps may hold complementary information, but their numerical scales and distributions differ.
+
+The main problem studied in this project is how to combine these heterogeneous uncertainty sources into a single representation that is informative about segmentation errors.
+
+CAMUF treats uncertainty fusion as a supervised pixelwise error-risk estimation task. It first calibrates each uncertainty estimate and then builds a set of pixelwise features from the calibrated uncertainties, prediction confidence, prediction disagreement, spatial boundary context, and image-gradient characteristics. Instead of combining raw uncertainty maps with fixed weights only, a learned fusion model maps these features to a segmentation-error risk at each pixel. The resulting risk map is evaluated by how well it identifies erroneous segmentation pixels.
+
+\section{Research Objectives and Questions}
+\label{sec:intro_objectives}
+
+The objective of this project is to develop and evaluate a brain tumor segmentation framework that combines several uncertainty estimation techniques to flag segmentation regions that may be unreliable.
+
+The scope is binary whole-tumor segmentation from multimodal MRI with a U-Net backbone. Three uncertainty methods are used: MC Dropout, enhanced TTA, and Deep Ensembles. Their outputs are analyzed individually and then combined through calibration and uncertainty fusion.
+
+The work addresses the following research questions:
+
+\begin{enumerate}
+    \item \textbf{Individual uncertainty estimation:}
+    How well do MC Dropout, enhanced TTA, and Deep Ensembles identify erroneous pixels in brain tumor segmentation?
+
+    \item \textbf{Uncertainty calibration:}
+    To what extent does calibration improve the relationship between uncertainty estimates and observed segmentation errors?
+
+    \item \textbf{Multi-source uncertainty fusion:}
+    Does combining several calibrated uncertainty sources give more informative segmentation-error risk estimates than any individual uncertainty method?
+
+    \item \textbf{Image resolution:}
+    How do segmentation quality, uncertainty estimation, and error-risk prediction differ between experiments at $128 \times 128$ and $240 \times 240$ image resolution?
+
+    \item \textbf{External generalization:}
+    How well does the trained CAMUF framework identify segmentation errors on the BraTS-Africa dataset when all learned components remain frozen?
+\end{enumerate}
+
+The questions are answered with quantitative metrics and qualitative visualizations, covering segmentation quality, discrimination between correctly and incorrectly classified pixels, uncertainty calibration, and the potential use of uncertainty estimates for selective review.
+
+\section{Main Contributions}
+\label{sec:intro_contributions}
+
+The project makes the following contributions:
+
+\begin{enumerate}
+    \item \textbf{Multimodal brain tumor segmentation framework:}
+    A U-Net pipeline for binary whole-tumor segmentation from four MRI modalities: T1-weighted, contrast-enhanced T1-weighted, T2-weighted, and T2-FLAIR images.
+
+    \item \textbf{Complementary uncertainty estimation methods:}
+    MC Dropout, enhanced TTA, and Deep Ensembles are implemented in the segmentation framework to study different sources of predictive variability.
+
+    \item \textbf{Uncertainty calibration:}
+    Calibration models map each individual uncertainty estimate to an error-related score before fusion.
+
+    \item \textbf{Calibrated Adaptive Multi-source Uncertainty Fusion:}
+    CAMUF is a learned fusion approach in which a multilayer perceptron estimates pixelwise segmentation-error risk from thirteen pixelwise features, including calibrated uncertainty estimates, prediction disagreement, boundary proximity, local uncertainty information, and image-gradient characteristics.
+
+    \item \textbf{Multi-resolution experiments:}
+    Experiments at $128 \times 128$ and $240 \times 240$ spatial resolution examine how image resolution affects segmentation and uncertainty estimation.
+
+    \item \textbf{External validation on BraTS-Africa:}
+    The trained CAMUF framework is evaluated on the BraTS-Africa dataset to assess how it generalizes to MRI data from a different population and acquisition setting. Dataset-specific preprocessing brings the data into the expected input representation, and the learned CAMUF fusion model is kept fixed during this evaluation.
+
+    \item \textbf{Reproducible research implementation:}
+    Model checkpoints, calibration components, uncertainty estimation methods, and fusion modules are organized into a reusable inference framework for further research and methodological comparisons.
+\end{enumerate}
+
+\section{Report Organization}
+\label{sec:intro_organization}
+
+The rest of the report is organized as follows. Chapter~\ref{ch:background} covers the technical background for the proposed framework: multimodal brain MRI, U-Net segmentation, uncertainty estimation, and calibration. Chapter~\ref{ch:relatedwork} reviews prior work on uncertainty-aware medical image segmentation, predictive uncertainty estimation, and uncertainty evaluation. Chapter~\ref{ch:approach} presents the CAMUF framework and its uncertainty calibration, feature extraction, and learned fusion components. Chapter~\ref{ch:implementation} describes the implementation, preprocessing, training configurations, experimental datasets, and computational environment. Chapter~\ref{ch:evaluation} presents the experimental methodology and results, comparing uncertainty estimation methods, fusion strategies, image resolutions, and external validation. Chapter~\ref{ch:conclusion} summarizes the findings, discusses the limitations of the framework, and outlines directions for future research.

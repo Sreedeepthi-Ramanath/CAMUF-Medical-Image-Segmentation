@@ -1,0 +1,2 @@
+dataset,patients,slices,bootstrap_repetitions,sampling_per_class_per_slice,random_seed,probability_camuf_gt_de
+BraTS-Africa Glioma95,95,7058,1000,200,42,1.0

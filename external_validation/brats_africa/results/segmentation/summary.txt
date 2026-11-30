@@ -1,0 +1,14 @@
+BraTS-Africa Glioma External Segmentation Evaluation
+Frozen Adult BraTS 2023 multimodal U-Net
+
+Patients: 95
+Slices: 7058
+Threshold: 0.5
+
+Patient Dice mean: 0.8897592199476142
+Patient Dice SD: 0.12761744183588386
+Patient Dice median: 0.9302059412002563
+Patient Dice Q1: 0.8900488018989563
+Patient Dice Q3: 0.9523524343967438
+Global pooled Dice: 0.9221498966217041
+Runtime seconds: 27.6367084980011

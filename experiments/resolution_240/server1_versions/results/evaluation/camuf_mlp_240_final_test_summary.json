@@ -1,0 +1,21 @@
+{
+  "method": "CAMUF-MLP",
+  "resolution": 240,
+  "test_patient_count": 251,
+  "test_slice_count": 16434,
+  "total_test_pixels": 946598400,
+  "true_error_pixels": 3053949,
+  "true_error_rate": 0.0032262351172366232,
+  "weighted_sample_error_rate": 0.0032262351172366193,
+  "auroc": 0.9889345439368662,
+  "weighted_auprc": 0.31727296709626485,
+  "brier_score": 0.0025143842586174375,
+  "ece": 0.0005966503869868464,
+  "selected_threshold": 0.30307023411371237,
+  "precision": 0.37452422963106025,
+  "recall": 0.4202191015635857,
+  "f1": 0.39605802052540323,
+  "specificity": 0.9977285364269505,
+  "false_positive_rate": 0.002271463573049499,
+  "flagged_pixel_fraction": 0.0036198609199001365
+}

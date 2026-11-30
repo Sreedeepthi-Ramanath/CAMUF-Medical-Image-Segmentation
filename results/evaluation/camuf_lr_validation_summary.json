@@ -1,0 +1,30 @@
+{
+    "validation_auroc": 0.9929480756252609,
+    "validation_auprc_weighted": 0.3408622474086961,
+    "validation_brier_score": 0.0019324877070772126,
+    "validation_ece": 0.00040958259389720786,
+    "validation_log_loss": 0.007341301451293865,
+    "selected_threshold": 0.21294983277591975,
+    "threshold_precision": 0.3357842720230733,
+    "threshold_recall": 0.5676662620851295,
+    "threshold_f1": 0.42196754635707656,
+    "threshold_specificity": 0.9971803889118742,
+    "training_samples": 1095276,
+    "validation_samples": 578972,
+    "feature_count": 13,
+    "feature_names": [
+        "mc_calibrated_error_probability",
+        "tta_calibrated_error_probability",
+        "ensemble_calibrated_error_probability",
+        "reference_segmentation_probability",
+        "reference_entropy",
+        "reference_confidence_margin",
+        "prediction_disagreement",
+        "calibrated_uncertainty_disagreement",
+        "boundary_proximity",
+        "local_mean_mc_probability",
+        "local_mean_tta_probability",
+        "local_mean_ensemble_probability",
+        "flair_gradient_magnitude"
+    ]
+}

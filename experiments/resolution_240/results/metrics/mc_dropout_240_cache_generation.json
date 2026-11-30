@@ -1,0 +1,13 @@
+{
+  "method": "MC Dropout",
+  "resolution": 240,
+  "mc_samples": 30,
+  "batch_size": 4,
+  "test_patients": 251,
+  "expected_test_slices": 16434,
+  "cache_files": 16434,
+  "newly_saved": 16434,
+  "skipped_existing": 0,
+  "runtime_minutes": 18.17334266901016,
+  "note": "Exact AUROC/AUPRC intentionally computed separately from caches to avoid holding the complete pixel cohort in memory."
+}

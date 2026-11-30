@@ -1,0 +1,33 @@
+{
+    "best_epoch": 9,
+    "validation_auroc": 0.9951425059646959,
+    "validation_weighted_auprc": 0.3460966507509361,
+    "validation_brier_score": 0.0018945102347061038,
+    "validation_ece": 0.0006641789027856986,
+    "validation_log_loss": 0.0068199537001320506,
+    "selected_threshold": 0.2680234113712375,
+    "threshold_precision": 0.35517314076423645,
+    "threshold_recall": 0.5690369606018066,
+    "threshold_f1": 0.43736082315444946,
+    "threshold_specificity": 0.9974058270454407,
+    "feature_names": [
+        "mc_calibrated_error_probability",
+        "tta_calibrated_error_probability",
+        "ensemble_calibrated_error_probability",
+        "reference_segmentation_probability",
+        "reference_entropy",
+        "reference_confidence_margin",
+        "prediction_disagreement",
+        "calibrated_uncertainty_disagreement",
+        "boundary_proximity",
+        "local_mean_mc_probability",
+        "local_mean_tta_probability",
+        "local_mean_ensemble_probability",
+        "flair_gradient_magnitude"
+    ],
+    "hidden_layers": [
+        32,
+        16
+    ],
+    "dropout": 0.2
+}

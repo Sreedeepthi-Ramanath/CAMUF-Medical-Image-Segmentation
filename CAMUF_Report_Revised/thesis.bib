@@ -1,0 +1,500 @@
+% ---------------------------------------------------------------------------
+% Bibliography for the CAMUF practicum report (style: ieeetr).
+% Title words that must keep their capitalisation are protected with {...},
+% because ieeetr lower-cases titles (otherwise "U-Net" -> "U-net", "MRI" -> "mri").
+% ---------------------------------------------------------------------------
+
+% ----- Segmentation backbone and training ----------------------------------
+
+@inproceedings{ronneberger2015unet,
+  author    = {Olaf Ronneberger and Philipp Fischer and Thomas Brox},
+  title     = {{U-Net}: Convolutional Networks for Biomedical Image Segmentation},
+  booktitle = {Medical Image Computing and Computer-Assisted Intervention -- {MICCAI} 2015},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {9351},
+  pages     = {234--241},
+  publisher = {Springer},
+  year      = {2015},
+  doi       = {10.1007/978-3-319-24574-4_28},
+  note = {doi:~\nolinkurl{10.1007/978-3-319-24574-4_28}}
+}
+
+@inproceedings{milletari2016vnet,
+  author    = {Fausto Milletari and Nassir Navab and Seyed-Ahmad Ahmadi},
+  title     = {{V-Net}: Fully Convolutional Neural Networks for Volumetric Medical Image Segmentation},
+  booktitle = {Fourth International Conference on {3D} Vision ({3DV})},
+  pages     = {565--571},
+  year      = {2016},
+  doi       = {10.1109/3DV.2016.79},
+  note = {doi:~\nolinkurl{10.1109/3DV.2016.79}}
+}
+
+@article{dice1945measures,
+  author  = {Lee R. Dice},
+  title   = {Measures of the Amount of Ecologic Association Between Species},
+  journal = {Ecology},
+  volume  = {26},
+  number  = {3},
+  pages   = {297--302},
+  year    = {1945},
+  doi     = {10.2307/1932409},
+  note = {doi:~\nolinkurl{10.2307/1932409}}
+}
+
+@inproceedings{kingma2015adam,
+  author    = {Diederik P. Kingma and Jimmy Ba},
+  title     = {Adam: A Method for Stochastic Optimization},
+  booktitle = {International Conference on Learning Representations ({ICLR})},
+  year      = {2015}
+}
+
+@inproceedings{ioffe2015batch,
+  author    = {Sergey Ioffe and Christian Szegedy},
+  title     = {Batch Normalization: Accelerating Deep Network Training by Reducing Internal Covariate Shift},
+  booktitle = {Proceedings of the 32nd International Conference on Machine Learning ({ICML})},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {37},
+  pages     = {448--456},
+  year      = {2015}
+}
+
+@article{srivastava2014dropout,
+  author  = {Nitish Srivastava and Geoffrey Hinton and Alex Krizhevsky and Ilya Sutskever and Ruslan Salakhutdinov},
+  title   = {Dropout: A Simple Way to Prevent Neural Networks from Overfitting},
+  journal = {Journal of Machine Learning Research},
+  volume  = {15},
+  number  = {56},
+  pages   = {1929--1958},
+  year    = {2014}
+}
+
+@inproceedings{tompson2015efficient,
+  author    = {Jonathan Tompson and Ross Goroshin and Arjun Jain and Yann LeCun and Christoph Bregler},
+  title     = {Efficient Object Localization Using Convolutional Networks},
+  booktitle = {{IEEE} Conference on Computer Vision and Pattern Recognition ({CVPR})},
+  pages     = {648--656},
+  year      = {2015},
+  doi       = {10.1109/CVPR.2015.7298664},
+  note = {doi:~\nolinkurl{10.1109/CVPR.2015.7298664}}
+}
+
+@inproceedings{micikevicius2018mixed,
+  author    = {Paulius Micikevicius and Sharan Narang and Jonah Alben and Gregory Diamos and Erich Elsen and David Garcia and Boris Ginsburg and Michael Houston and Oleksii Kuchaiev and Ganesh Venkatesh and Hao Wu},
+  title     = {Mixed Precision Training},
+  booktitle = {International Conference on Learning Representations ({ICLR})},
+  year      = {2018}
+}
+
+% ----- Datasets ----------------------------------------------------------------
+
+@article{menze2015brats,
+  author  = {Bjoern H. Menze and others},
+  title   = {The Multimodal Brain Tumor Image Segmentation Benchmark ({BRATS})},
+  journal = {IEEE Transactions on Medical Imaging},
+  volume  = {34},
+  number  = {10},
+  pages   = {1993--2024},
+  year    = {2015},
+  doi     = {10.1109/TMI.2014.2377694},
+  note = {doi:~\nolinkurl{10.1109/TMI.2014.2377694}}
+}
+
+@article{bakas2017advancing,
+  author  = {Spyridon Bakas and Hamed Akbari and Aristeidis Sotiras and Michel Bilello and Martin Rozycki and Justin S. Kirby and John B. Freymann and Keyvan Farahani and Christos Davatzikos},
+  title   = {Advancing {The Cancer Genome Atlas} Glioma {MRI} Collections with Expert Segmentation Labels and Radiomic Features},
+  journal = {Scientific Data},
+  volume  = {4},
+  pages   = {170117},
+  year    = {2017},
+  doi     = {10.1038/sdata.2017.117},
+  note = {doi:~\nolinkurl{10.1038/sdata.2017.117}}
+}
+
+@misc{bakas2017tcgagbm,
+  author       = {Spyridon Bakas and Hamed Akbari and Aristeidis Sotiras and Michel Bilello and Martin Rozycki and Justin S. Kirby and John B. Freymann and Keyvan Farahani and Christos Davatzikos},
+  title        = {Segmentation Labels and Radiomic Features for the Pre-operative Scans of the {TCGA-GBM} Collection},
+  howpublished = {The Cancer Imaging Archive},
+  year         = {2017},
+  doi          = {10.7937/K9/TCIA.2017.KLXWJJ1Q},
+  note = {doi:~\nolinkurl{10.7937/K9/TCIA.2017.KLXWJJ1Q}}
+}
+
+@misc{bakas2017tcgalgg,
+  author       = {Spyridon Bakas and Hamed Akbari and Aristeidis Sotiras and Michel Bilello and Martin Rozycki and Justin S. Kirby and John B. Freymann and Keyvan Farahani and Christos Davatzikos},
+  title        = {Segmentation Labels and Radiomic Features for the Pre-operative Scans of the {TCGA-LGG} Collection},
+  howpublished = {The Cancer Imaging Archive},
+  year         = {2017},
+  doi          = {10.7937/K9/TCIA.2017.GJQ7R0EF},
+  note = {doi:~\nolinkurl{10.7937/K9/TCIA.2017.GJQ7R0EF}}
+}
+
+@misc{baid2021rsna,
+  author       = {Ujjwal Baid and Satyam Ghodasara and Suyash Mohan and Michel Bilello and Evan Calabrese and Errol Colak and Keyvan Farahani and Jayashree Kalpathy-Cramer and Felipe C. Kitamura and Sarthak Pati and others},
+  title        = {The {RSNA-ASNR-MICCAI} {BraTS} 2021 Benchmark on Brain Tumor Segmentation and Radiogenomic Classification},
+  howpublished = {arXiv preprint arXiv:2107.02314},
+  year         = {2021},
+  doi          = {10.48550/arXiv.2107.02314},
+  note = {doi:~\nolinkurl{10.48550/arXiv.2107.02314}}
+}
+
+@article{karargyris2023medperf,
+  author  = {Alexandros Karargyris and others},
+  title   = {Federated Benchmarking of Medical Artificial Intelligence with {MedPerf}},
+  journal = {Nature Machine Intelligence},
+  volume  = {5},
+  pages   = {799--810},
+  year    = {2023},
+  doi     = {10.1038/s42256-023-00652-2},
+  note = {doi:~\nolinkurl{10.1038/s42256-023-00652-2}}
+}
+
+@misc{adewole2023bratsafrica,
+  author       = {Maruf Adewole and Jeffrey D. Rudie and Anu Gbadamosi and Oluyemisi Toyobo and Confidence Raymond and Dong Zhang and Olubukola Omidiji and Rachel Akinola and Mohammad Abba Suwaid and Adaobi Emegoakor and others},
+  title        = {The Brain Tumor Segmentation ({BraTS}) Challenge 2023: Glioma Segmentation in {Sub-Saharan Africa} Patient Population ({BraTS-Africa})},
+  howpublished = {arXiv preprint arXiv:2305.19369},
+  year         = {2023},
+  doi          = {10.48550/arXiv.2305.19369},
+  note = {doi:~\nolinkurl{10.48550/arXiv.2305.19369}}
+}
+
+@article{adewole2025bratsafricadataset,
+  author  = {Maruf Adewole and Jeffrey D. Rudie and Anu Gbadamosi and others},
+  title   = {The {BraTS-Africa} Dataset: Expanding the Brain Tumor Segmentation Data to Capture {African} Populations},
+  journal = {Radiology: Artificial Intelligence},
+  volume  = {7},
+  number  = {4},
+  pages   = {e240528},
+  year    = {2025},
+  doi     = {10.1148/ryai.240528},
+  note = {doi:~\nolinkurl{10.1148/ryai.240528}}
+}
+
+% ----- Uncertainty estimation ------------------------------------------------
+
+@inproceedings{gal2016dropout,
+  author    = {Yarin Gal and Zoubin Ghahramani},
+  title     = {Dropout as a {Bayesian} Approximation: Representing Model Uncertainty in Deep Learning},
+  booktitle = {Proceedings of the 33rd International Conference on Machine Learning ({ICML})},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {48},
+  pages     = {1050--1059},
+  year      = {2016}
+}
+
+@inproceedings{lakshminarayanan2017simple,
+  author    = {Balaji Lakshminarayanan and Alexander Pritzel and Charles Blundell},
+  title     = {Simple and Scalable Predictive Uncertainty Estimation using Deep Ensembles},
+  booktitle = {Advances in Neural Information Processing Systems ({NeurIPS})},
+  volume    = {30},
+  year      = {2017}
+}
+
+@inproceedings{kendall2017uncertainties,
+  author    = {Alex Kendall and Yarin Gal},
+  title     = {What Uncertainties Do We Need in {Bayesian} Deep Learning for Computer Vision?},
+  booktitle = {Advances in Neural Information Processing Systems ({NeurIPS})},
+  volume    = {30},
+  year      = {2017}
+}
+
+@article{wang2019aleatoric,
+  author  = {Guotai Wang and Wenqi Li and Michael Aertsen and Jan Deprest and S{\'e}bastien Ourselin and Tom Vercauteren},
+  title   = {Aleatoric Uncertainty Estimation with Test-Time Augmentation for Medical Image Segmentation with Convolutional Neural Networks},
+  journal = {Neurocomputing},
+  volume  = {338},
+  pages   = {34--45},
+  year    = {2019},
+  doi     = {10.1016/j.neucom.2019.01.103},
+  note = {doi:~\nolinkurl{10.1016/j.neucom.2019.01.103}}
+}
+
+@inproceedings{ayhan2018tta,
+  author    = {Murat Se{\c{c}}kin Ayhan and Philipp Berens},
+  title     = {Test-Time Data Augmentation for Estimation of Heteroscedastic Aleatoric Uncertainty in Deep Neural Networks},
+  booktitle = {Medical Imaging with Deep Learning ({MIDL})},
+  year      = {2018}
+}
+
+@article{shannon1948mathematical,
+  author  = {Claude E. Shannon},
+  title   = {A Mathematical Theory of Communication},
+  journal = {Bell System Technical Journal},
+  volume  = {27},
+  number  = {3},
+  pages   = {379--423},
+  year    = {1948},
+  doi     = {10.1002/j.1538-7305.1948.tb01338.x},
+  note = {doi:~\nolinkurl{10.1002/j.1538-7305.1948.tb01338.x}}
+}
+
+@article{huang2024uncertainty,
+  author  = {Ling Huang and Su Ruan and Yucheng Xing and Mengling Feng},
+  title   = {A Review of Uncertainty Quantification in Medical Image Analysis: Probabilistic and Non-Probabilistic Methods},
+  journal = {Medical Image Analysis},
+  volume  = {97},
+  pages   = {103223},
+  year    = {2024},
+  doi     = {10.1016/j.media.2024.103223},
+  note = {doi:~\nolinkurl{10.1016/j.media.2024.103223}}
+}
+
+@inproceedings{kahl2024values,
+  author    = {Kim-Celine Kahl and Carsten T. L{\"u}th and Maximilian Zenk and Klaus Maier-Hein and Paul F. Jaeger},
+  title     = {{ValUES}: A Framework for Systematic Validation of Uncertainty Estimation in Semantic Segmentation},
+  booktitle = {International Conference on Learning Representations ({ICLR})},
+  year      = {2024}
+}
+
+@article{li2025evaluation,
+  author  = {Shiman Li and Mingzhi Yuan and Xiaokun Dai and Chenxi Zhang},
+  title   = {Evaluation of Uncertainty Estimation Methods in Medical Image Segmentation: Exploring the Usage of Uncertainty in Clinical Deployment},
+  journal = {Computerized Medical Imaging and Graphics},
+  volume  = {124},
+  pages   = {102574},
+  year    = {2025},
+  doi     = {10.1016/j.compmedimag.2025.102574},
+  note = {doi:~\nolinkurl{10.1016/j.compmedimag.2025.102574}}
+}
+
+@article{yang2025structural,
+  author  = {Bing Yang and Xiaoqing Zhang and Huihong Zhang and Sanqian Li and Risa Higashita and Jiang Liu},
+  title   = {Structural Uncertainty Estimation for Medical Image Segmentation},
+  journal = {Medical Image Analysis},
+  volume  = {103},
+  pages   = {103602},
+  year    = {2025},
+  doi     = {10.1016/j.media.2025.103602},
+  note = {doi:~\nolinkurl{10.1016/j.media.2025.103602}}
+}
+
+@inproceedings{li2025sure,
+  author    = {Yuzhu Li and An Sui and Fuping Wu and Xiahai Zhuang},
+  title     = {Uncertainty-Supervised Interpretable and Robust Evidential Segmentation},
+  booktitle = {Medical Image Computing and Computer-Assisted Intervention -- {MICCAI} 2025},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {15973},
+  pages     = {649--658},
+  publisher = {Springer Nature Switzerland},
+  year      = {2025},
+  doi       = {10.1007/978-3-032-05185-1_62},
+  note = {doi:~\nolinkurl{10.1007/978-3-032-05185-1_62}}
+}
+
+@article{ziaee2026survey,
+  author  = {Seyed Sina Ziaee and Katie Ovens},
+  title   = {Uncertainty Quantification in Medical Image Segmentation: A Comprehensive Survey},
+  journal = {Journal of Imaging},
+  volume  = {12},
+  number  = {8},
+  pages   = {341},
+  year    = {2026},
+  doi     = {10.3390/jimaging12080341},
+  note = {doi:~\nolinkurl{10.3390/jimaging12080341}}
+}
+
+% ----- Calibration, evaluation and selective prediction ----------------------
+
+@inproceedings{guo2017calibration,
+  author    = {Chuan Guo and Geoff Pleiss and Yu Sun and Kilian Q. Weinberger},
+  title     = {On Calibration of Modern Neural Networks},
+  booktitle = {Proceedings of the 34th International Conference on Machine Learning ({ICML})},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {70},
+  pages     = {1321--1330},
+  year      = {2017}
+}
+
+@inproceedings{zadrozny2002transforming,
+  author    = {Bianca Zadrozny and Charles Elkan},
+  title     = {Transforming Classifier Scores into Accurate Multiclass Probability Estimates},
+  booktitle = {Proceedings of the 8th {ACM} {SIGKDD} International Conference on Knowledge Discovery and Data Mining},
+  pages     = {694--699},
+  year      = {2002},
+  doi       = {10.1145/775047.775151},
+  note = {doi:~\nolinkurl{10.1145/775047.775151}}
+}
+
+@inproceedings{naeini2015obtaining,
+  author    = {Mahdi Pakdaman Naeini and Gregory F. Cooper and Milos Hauskrecht},
+  title     = {Obtaining Well Calibrated Probabilities Using {Bayesian} Binning},
+  booktitle = {Proceedings of the 29th {AAAI} Conference on Artificial Intelligence},
+  pages     = {2901--2907},
+  year      = {2015}
+}
+
+@inproceedings{niculescu2005predicting,
+  author    = {Alexandru Niculescu-Mizil and Rich Caruana},
+  title     = {Predicting Good Probabilities with Supervised Learning},
+  booktitle = {Proceedings of the 22nd International Conference on Machine Learning ({ICML})},
+  pages     = {625--632},
+  year      = {2005},
+  doi       = {10.1145/1102351.1102430},
+  note = {doi:~\nolinkurl{10.1145/1102351.1102430}}
+}
+
+@article{brier1950verification,
+  author  = {Glenn W. Brier},
+  title   = {Verification of Forecasts Expressed in Terms of Probability},
+  journal = {Monthly Weather Review},
+  volume  = {78},
+  number  = {1},
+  pages   = {1--3},
+  year    = {1950},
+  doi     = {10.1175/1520-0493(1950)078<0001:VOFEIT>2.0.CO;2},
+  note = {doi:~\nolinkurl{10.1175/1520-0493(1950)078<0001:VOFEIT>2.0.CO;2}}
+}
+
+@article{saito2015precision,
+  author  = {Takaya Saito and Marc Rehmsmeier},
+  title   = {The Precision-Recall Plot Is More Informative than the {ROC} Plot When Evaluating Binary Classifiers on Imbalanced Datasets},
+  journal = {PLoS ONE},
+  volume  = {10},
+  number  = {3},
+  pages   = {e0118432},
+  year    = {2015},
+  doi     = {10.1371/journal.pone.0118432},
+  note = {doi:~\nolinkurl{10.1371/journal.pone.0118432}}
+}
+
+@inproceedings{geifman2017selective,
+  author    = {Yonatan Geifman and Ran El-Yaniv},
+  title     = {Selective Classification for Deep Neural Networks},
+  booktitle = {Advances in Neural Information Processing Systems ({NeurIPS})},
+  volume    = {30},
+  year      = {2017}
+}
+
+@article{elyaniv2010foundations,
+  author  = {Ran El-Yaniv and Yair Wiener},
+  title   = {On the Foundations of Noise-free Selective Classification},
+  journal = {Journal of Machine Learning Research},
+  volume  = {11},
+  pages   = {1605--1641},
+  year    = {2010}
+}
+
+@article{king2001logistic,
+  author  = {Gary King and Langche Zeng},
+  title   = {Logistic Regression in Rare Events Data},
+  journal = {Political Analysis},
+  volume  = {9},
+  number  = {2},
+  pages   = {137--163},
+  year    = {2001},
+  doi     = {10.1093/oxfordjournals.pan.a004868},
+  note = {doi:~\nolinkurl{10.1093/oxfordjournals.pan.a004868}}
+}
+
+@book{efron1993bootstrap,
+  author    = {Bradley Efron and Robert J. Tibshirani},
+  title     = {An Introduction to the Bootstrap},
+  publisher = {Chapman \& Hall},
+  address   = {New York},
+  year      = {1993},
+  doi       = {10.1201/9780429246593},
+  note = {doi:~\nolinkurl{10.1201/9780429246593}}
+}
+
+@book{gonzalez2018digital,
+  author    = {Rafael C. Gonzalez and Richard E. Woods},
+  title     = {Digital Image Processing},
+  edition   = {4th},
+  publisher = {Pearson},
+  year      = {2018}
+}
+
+% ----- Software ----------------------------------------------------------------
+
+@inproceedings{paszke2019pytorch,
+  author    = {Adam Paszke and Sam Gross and Francisco Massa and Adam Lerer and James Bradbury and Gregory Chanan and others},
+  title     = {{PyTorch}: An Imperative Style, High-Performance Deep Learning Library},
+  booktitle = {Advances in Neural Information Processing Systems ({NeurIPS})},
+  volume    = {32},
+  pages     = {8024--8035},
+  year      = {2019}
+}
+
+@article{harris2020numpy,
+  author  = {Charles R. Harris and K. Jarrod Millman and St{\'e}fan J. van der Walt and others},
+  title   = {Array Programming with {NumPy}},
+  journal = {Nature},
+  volume  = {585},
+  pages   = {357--362},
+  year    = {2020},
+  doi     = {10.1038/s41586-020-2649-2},
+  note = {doi:~\nolinkurl{10.1038/s41586-020-2649-2}}
+}
+
+@article{pedregosa2011scikit,
+  author  = {Fabian Pedregosa and Ga{\"e}l Varoquaux and Alexandre Gramfort and Vincent Michel and Bertrand Thirion and others},
+  title   = {Scikit-learn: Machine Learning in {Python}},
+  journal = {Journal of Machine Learning Research},
+  volume  = {12},
+  pages   = {2825--2830},
+  year    = {2011}
+}
+
+@inproceedings{jungo2019assessing,
+  author    = {Alain Jungo and Mauricio Reyes},
+  title     = {Assessing Reliability and Challenges of Uncertainty Estimations for Medical Image Segmentation},
+  booktitle = {Medical Image Computing and Computer Assisted Intervention -- {MICCAI} 2019},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {11765},
+  pages     = {48--56},
+  publisher = {Springer},
+  year      = {2019},
+  doi       = {10.1007/978-3-030-32245-8_6},
+  note = {doi:~\nolinkurl{10.1007/978-3-030-32245-8_6}}
+}
+
+@article{jungo2020analyzing,
+  author  = {Alain Jungo and Fabian Balsiger and Mauricio Reyes},
+  title   = {Analyzing the Quality and Challenges of Uncertainty Estimations for Brain Tumor Segmentation},
+  journal = {Frontiers in Neuroscience},
+  volume  = {14},
+  pages   = {282},
+  year    = {2020},
+  doi     = {10.3389/fnins.2020.00282},
+  note = {doi:~\nolinkurl{10.3389/fnins.2020.00282}}
+}
+
+@article{mehrtash2020confidence,
+  author  = {Alireza Mehrtash and William M. Wells and Clare M. Tempany and Purang Abolmaesumi and Tina Kapur},
+  title   = {Confidence Calibration and Predictive Uncertainty Estimation for Deep Medical Image Segmentation},
+  journal = {{IEEE} Transactions on Medical Imaging},
+  volume  = {39},
+  number  = {12},
+  pages   = {3868--3878},
+  year    = {2020},
+  doi     = {10.1109/TMI.2020.3006437},
+  note = {doi:~\nolinkurl{10.1109/TMI.2020.3006437}}
+}
+
+@article{mehta2022qubrats,
+  author  = {Raghav Mehta and Angelos Filos and Ujjwal Baid and Chiharu Sako and Richard McKinley and Michael Rebsamen and others},
+  title   = {{QU-BraTS}: {MICCAI} {BraTS} 2020 Challenge on Quantifying Uncertainty in Brain Tumor Segmentation -- Analysis of Ranking Scores and Benchmarking Results},
+  journal = {Machine Learning for Biomedical Imaging},
+  volume  = {2022},
+  pages   = {1--54},
+  year    = {2022},
+  doi     = {10.59275/j.melba.2022-354b},
+  note = {doi:~\nolinkurl{10.59275/j.melba.2022-354b}}
+}
+
+@misc{devries2018leveraging,
+  author       = {Terrance DeVries and Graham W. Taylor},
+  title        = {Leveraging Uncertainty Estimates for Predicting Segmentation Quality},
+  howpublished = {arXiv preprint arXiv:1807.00502},
+  year         = {2018},
+  doi          = {10.48550/arXiv.1807.00502},
+  note = {doi:~\nolinkurl{10.48550/arXiv.1807.00502}}
+}
+
+@misc{adewole2024bratsafricatcia,
+  author       = {Maruf Adewole and Jeffrey D. Rudie and others},
+  title        = {Expanding the Brain Tumor Segmentation ({BraTS}) Data to Include {African} Populations ({BraTS-Africa}) (Version 1) [Dataset]},
+  howpublished = {The Cancer Imaging Archive},
+  year         = {2024},
+  doi          = {10.7937/v8h6-8x67},
+  note = {doi:~\nolinkurl{10.7937/v8h6-8x67}}
+}

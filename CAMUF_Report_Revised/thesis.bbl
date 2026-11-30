@@ -1,0 +1,288 @@
+\begin{thebibliography}{10}
+
+\bibitem{ronneberger2015unet}
+O.~Ronneberger, P.~Fischer, and T.~Brox, ``{U-Net}: Convolutional networks for
+  biomedical image segmentation,'' in {\em Medical Image Computing and
+  Computer-Assisted Intervention -- {MICCAI} 2015}, vol.~9351 of {\em Lecture
+  Notes in Computer Science}, pp.~234--241, Springer, 2015.
+\newblock doi:~\nolinkurl{10.1007/978-3-319-24574-4_28}.
+
+\bibitem{menze2015brats}
+B.~H. Menze {\em et~al.}, ``The multimodal brain tumor image segmentation
+  benchmark ({BRATS}),'' {\em IEEE Transactions on Medical Imaging}, vol.~34,
+  no.~10, pp.~1993--2024, 2015.
+\newblock doi:~\nolinkurl{10.1109/TMI.2014.2377694}.
+
+\bibitem{bakas2017advancing}
+S.~Bakas, H.~Akbari, A.~Sotiras, M.~Bilello, M.~Rozycki, J.~S. Kirby, J.~B.
+  Freymann, K.~Farahani, and C.~Davatzikos, ``Advancing {The Cancer Genome
+  Atlas} glioma {MRI} collections with expert segmentation labels and radiomic
+  features,'' {\em Scientific Data}, vol.~4, p.~170117, 2017.
+\newblock doi:~\nolinkurl{10.1038/sdata.2017.117}.
+
+\bibitem{baid2021rsna}
+U.~Baid, S.~Ghodasara, S.~Mohan, M.~Bilello, E.~Calabrese, E.~Colak,
+  K.~Farahani, J.~Kalpathy-Cramer, F.~C. Kitamura, S.~Pati, {\em et~al.}, ``The
+  {RSNA-ASNR-MICCAI} {BraTS} 2021 benchmark on brain tumor segmentation and
+  radiogenomic classification.'' arXiv preprint arXiv:2107.02314, 2021.
+\newblock doi:~\nolinkurl{10.48550/arXiv.2107.02314}.
+
+\bibitem{gal2016dropout}
+Y.~Gal and Z.~Ghahramani, ``Dropout as a {Bayesian} approximation: Representing
+  model uncertainty in deep learning,'' in {\em Proceedings of the 33rd
+  International Conference on Machine Learning ({ICML})}, vol.~48 of {\em
+  Proceedings of Machine Learning Research}, pp.~1050--1059, 2016.
+
+\bibitem{ayhan2018tta}
+M.~S. Ayhan and P.~Berens, ``Test-time data augmentation for estimation of
+  heteroscedastic aleatoric uncertainty in deep neural networks,'' in {\em
+  Medical Imaging with Deep Learning ({MIDL})}, 2018.
+
+\bibitem{wang2019aleatoric}
+G.~Wang, W.~Li, M.~Aertsen, J.~Deprest, S.~Ourselin, and T.~Vercauteren,
+  ``Aleatoric uncertainty estimation with test-time augmentation for medical
+  image segmentation with convolutional neural networks,'' {\em
+  Neurocomputing}, vol.~338, pp.~34--45, 2019.
+\newblock doi:~\nolinkurl{10.1016/j.neucom.2019.01.103}.
+
+\bibitem{lakshminarayanan2017simple}
+B.~Lakshminarayanan, A.~Pritzel, and C.~Blundell, ``Simple and scalable
+  predictive uncertainty estimation using deep ensembles,'' in {\em Advances in
+  Neural Information Processing Systems ({NeurIPS})}, vol.~30, 2017.
+
+\bibitem{huang2024uncertainty}
+L.~Huang, S.~Ruan, Y.~Xing, and M.~Feng, ``A review of uncertainty
+  quantification in medical image analysis: Probabilistic and non-probabilistic
+  methods,'' {\em Medical Image Analysis}, vol.~97, p.~103223, 2024.
+\newblock doi:~\nolinkurl{10.1016/j.media.2024.103223}.
+
+\bibitem{kahl2024values}
+K.-C. Kahl, C.~T. L{\"u}th, M.~Zenk, K.~Maier-Hein, and P.~F. Jaeger,
+  ``{ValUES}: A framework for systematic validation of uncertainty estimation
+  in semantic segmentation,'' in {\em International Conference on Learning
+  Representations ({ICLR})}, 2024.
+
+\bibitem{li2025evaluation}
+S.~Li, M.~Yuan, X.~Dai, and C.~Zhang, ``Evaluation of uncertainty estimation
+  methods in medical image segmentation: Exploring the usage of uncertainty in
+  clinical deployment,'' {\em Computerized Medical Imaging and Graphics},
+  vol.~124, p.~102574, 2025.
+\newblock doi:~\nolinkurl{10.1016/j.compmedimag.2025.102574}.
+
+\bibitem{yang2025structural}
+B.~Yang, X.~Zhang, H.~Zhang, S.~Li, R.~Higashita, and J.~Liu, ``Structural
+  uncertainty estimation for medical image segmentation,'' {\em Medical Image
+  Analysis}, vol.~103, p.~103602, 2025.
+\newblock doi:~\nolinkurl{10.1016/j.media.2025.103602}.
+
+\bibitem{li2025sure}
+Y.~Li, A.~Sui, F.~Wu, and X.~Zhuang, ``Uncertainty-supervised interpretable and
+  robust evidential segmentation,'' in {\em Medical Image Computing and
+  Computer-Assisted Intervention -- {MICCAI} 2025}, vol.~15973 of {\em Lecture
+  Notes in Computer Science}, pp.~649--658, Springer Nature Switzerland, 2025.
+\newblock doi:~\nolinkurl{10.1007/978-3-032-05185-1_62}.
+
+\bibitem{adewole2023bratsafrica}
+M.~Adewole, J.~D. Rudie, A.~Gbadamosi, O.~Toyobo, C.~Raymond, D.~Zhang,
+  O.~Omidiji, R.~Akinola, M.~A. Suwaid, A.~Emegoakor, {\em et~al.}, ``The brain
+  tumor segmentation ({BraTS}) challenge 2023: Glioma segmentation in
+  {Sub-Saharan Africa} patient population ({BraTS-Africa}).'' arXiv preprint
+  arXiv:2305.19369, 2023.
+\newblock doi:~\nolinkurl{10.48550/arXiv.2305.19369}.
+
+\bibitem{adewole2025bratsafricadataset}
+M.~Adewole, J.~D. Rudie, A.~Gbadamosi, {\em et~al.}, ``The {BraTS-Africa}
+  dataset: Expanding the brain tumor segmentation data to capture {African}
+  populations,'' {\em Radiology: Artificial Intelligence}, vol.~7, no.~4,
+  p.~e240528, 2025.
+\newblock doi:~\nolinkurl{10.1148/ryai.240528}.
+
+\bibitem{milletari2016vnet}
+F.~Milletari, N.~Navab, and S.-A. Ahmadi, ``{V-Net}: Fully convolutional neural
+  networks for volumetric medical image segmentation,'' in {\em Fourth
+  International Conference on {3D} Vision ({3DV})}, pp.~565--571, 2016.
+\newblock doi:~\nolinkurl{10.1109/3DV.2016.79}.
+
+\bibitem{dice1945measures}
+L.~R. Dice, ``Measures of the amount of ecologic association between species,''
+  {\em Ecology}, vol.~26, no.~3, pp.~297--302, 1945.
+\newblock doi:~\nolinkurl{10.2307/1932409}.
+
+\bibitem{kendall2017uncertainties}
+A.~Kendall and Y.~Gal, ``What uncertainties do we need in {Bayesian} deep
+  learning for computer vision?,'' in {\em Advances in Neural Information
+  Processing Systems ({NeurIPS})}, vol.~30, 2017.
+
+\bibitem{shannon1948mathematical}
+C.~E. Shannon, ``A mathematical theory of communication,'' {\em Bell System
+  Technical Journal}, vol.~27, no.~3, pp.~379--423, 1948.
+\newblock doi:~\nolinkurl{10.1002/j.1538-7305.1948.tb01338.x}.
+
+\bibitem{guo2017calibration}
+C.~Guo, G.~Pleiss, Y.~Sun, and K.~Q. Weinberger, ``On calibration of modern
+  neural networks,'' in {\em Proceedings of the 34th International Conference
+  on Machine Learning ({ICML})}, vol.~70 of {\em Proceedings of Machine
+  Learning Research}, pp.~1321--1330, 2017.
+
+\bibitem{elyaniv2010foundations}
+R.~El-Yaniv and Y.~Wiener, ``On the foundations of noise-free selective
+  classification,'' {\em Journal of Machine Learning Research}, vol.~11,
+  pp.~1605--1641, 2010.
+
+\bibitem{geifman2017selective}
+Y.~Geifman and R.~El-Yaniv, ``Selective classification for deep neural
+  networks,'' in {\em Advances in Neural Information Processing Systems
+  ({NeurIPS})}, vol.~30, 2017.
+
+\bibitem{niculescu2005predicting}
+A.~Niculescu-Mizil and R.~Caruana, ``Predicting good probabilities with
+  supervised learning,'' in {\em Proceedings of the 22nd International
+  Conference on Machine Learning ({ICML})}, pp.~625--632, 2005.
+\newblock doi:~\nolinkurl{10.1145/1102351.1102430}.
+
+\bibitem{naeini2015obtaining}
+M.~P. Naeini, G.~F. Cooper, and M.~Hauskrecht, ``Obtaining well calibrated
+  probabilities using {Bayesian} binning,'' in {\em Proceedings of the 29th
+  {AAAI} Conference on Artificial Intelligence}, pp.~2901--2907, 2015.
+
+\bibitem{ziaee2026survey}
+S.~S. Ziaee and K.~Ovens, ``Uncertainty quantification in medical image
+  segmentation: A comprehensive survey,'' {\em Journal of Imaging}, vol.~12,
+  no.~8, p.~341, 2026.
+\newblock doi:~\nolinkurl{10.3390/jimaging12080341}.
+
+\bibitem{jungo2019assessing}
+A.~Jungo and M.~Reyes, ``Assessing reliability and challenges of uncertainty
+  estimations for medical image segmentation,'' in {\em Medical Image Computing
+  and Computer Assisted Intervention -- {MICCAI} 2019}, vol.~11765 of {\em
+  Lecture Notes in Computer Science}, pp.~48--56, Springer, 2019.
+\newblock doi:~\nolinkurl{10.1007/978-3-030-32245-8_6}.
+
+\bibitem{jungo2020analyzing}
+A.~Jungo, F.~Balsiger, and M.~Reyes, ``Analyzing the quality and challenges of
+  uncertainty estimations for brain tumor segmentation,'' {\em Frontiers in
+  Neuroscience}, vol.~14, p.~282, 2020.
+\newblock doi:~\nolinkurl{10.3389/fnins.2020.00282}.
+
+\bibitem{mehrtash2020confidence}
+A.~Mehrtash, W.~M. Wells, C.~M. Tempany, P.~Abolmaesumi, and T.~Kapur,
+  ``Confidence calibration and predictive uncertainty estimation for deep
+  medical image segmentation,'' {\em {IEEE} Transactions on Medical Imaging},
+  vol.~39, no.~12, pp.~3868--3878, 2020.
+\newblock doi:~\nolinkurl{10.1109/TMI.2020.3006437}.
+
+\bibitem{mehta2022qubrats}
+R.~Mehta, A.~Filos, U.~Baid, C.~Sako, R.~McKinley, M.~Rebsamen, {\em et~al.},
+  ``{QU-BraTS}: {MICCAI} {BraTS} 2020 challenge on quantifying uncertainty in
+  brain tumor segmentation -- analysis of ranking scores and benchmarking
+  results,'' {\em Machine Learning for Biomedical Imaging}, vol.~2022,
+  pp.~1--54, 2022.
+\newblock doi:~\nolinkurl{10.59275/j.melba.2022-354b}.
+
+\bibitem{devries2018leveraging}
+T.~DeVries and G.~W. Taylor, ``Leveraging uncertainty estimates for predicting
+  segmentation quality.'' arXiv preprint arXiv:1807.00502, 2018.
+\newblock doi:~\nolinkurl{10.48550/arXiv.1807.00502}.
+
+\bibitem{ioffe2015batch}
+S.~Ioffe and C.~Szegedy, ``Batch normalization: Accelerating deep network
+  training by reducing internal covariate shift,'' in {\em Proceedings of the
+  32nd International Conference on Machine Learning ({ICML})}, vol.~37 of {\em
+  Proceedings of Machine Learning Research}, pp.~448--456, 2015.
+
+\bibitem{srivastava2014dropout}
+N.~Srivastava, G.~Hinton, A.~Krizhevsky, I.~Sutskever, and R.~Salakhutdinov,
+  ``Dropout: A simple way to prevent neural networks from overfitting,'' {\em
+  Journal of Machine Learning Research}, vol.~15, no.~56, pp.~1929--1958, 2014.
+
+\bibitem{tompson2015efficient}
+J.~Tompson, R.~Goroshin, A.~Jain, Y.~LeCun, and C.~Bregler, ``Efficient object
+  localization using convolutional networks,'' in {\em {IEEE} Conference on
+  Computer Vision and Pattern Recognition ({CVPR})}, pp.~648--656, 2015.
+\newblock doi:~\nolinkurl{10.1109/CVPR.2015.7298664}.
+
+\bibitem{zadrozny2002transforming}
+B.~Zadrozny and C.~Elkan, ``Transforming classifier scores into accurate
+  multiclass probability estimates,'' in {\em Proceedings of the 8th {ACM}
+  {SIGKDD} International Conference on Knowledge Discovery and Data Mining},
+  pp.~694--699, 2002.
+\newblock doi:~\nolinkurl{10.1145/775047.775151}.
+
+\bibitem{gonzalez2018digital}
+R.~C. Gonzalez and R.~E. Woods, {\em Digital Image Processing}.
+\newblock Pearson, 4th~ed., 2018.
+
+\bibitem{king2001logistic}
+G.~King and L.~Zeng, ``Logistic regression in rare events data,'' {\em
+  Political Analysis}, vol.~9, no.~2, pp.~137--163, 2001.
+\newblock doi:~\nolinkurl{10.1093/oxfordjournals.pan.a004868}.
+
+\bibitem{paszke2019pytorch}
+A.~Paszke, S.~Gross, F.~Massa, A.~Lerer, J.~Bradbury, G.~Chanan, {\em et~al.},
+  ``{PyTorch}: An imperative style, high-performance deep learning library,''
+  in {\em Advances in Neural Information Processing Systems ({NeurIPS})},
+  vol.~32, pp.~8024--8035, 2019.
+
+\bibitem{harris2020numpy}
+C.~R. Harris, K.~J. Millman, S.~J. van~der Walt, {\em et~al.}, ``Array
+  programming with {NumPy},'' {\em Nature}, vol.~585, pp.~357--362, 2020.
+\newblock doi:~\nolinkurl{10.1038/s41586-020-2649-2}.
+
+\bibitem{pedregosa2011scikit}
+F.~Pedregosa, G.~Varoquaux, A.~Gramfort, V.~Michel, B.~Thirion, {\em et~al.},
+  ``Scikit-learn: Machine learning in {Python},'' {\em Journal of Machine
+  Learning Research}, vol.~12, pp.~2825--2830, 2011.
+
+\bibitem{karargyris2023medperf}
+A.~Karargyris {\em et~al.}, ``Federated benchmarking of medical artificial
+  intelligence with {MedPerf},'' {\em Nature Machine Intelligence}, vol.~5,
+  pp.~799--810, 2023.
+\newblock doi:~\nolinkurl{10.1038/s42256-023-00652-2}.
+
+\bibitem{bakas2017tcgagbm}
+S.~Bakas, H.~Akbari, A.~Sotiras, M.~Bilello, M.~Rozycki, J.~S. Kirby, J.~B.
+  Freymann, K.~Farahani, and C.~Davatzikos, ``Segmentation labels and radiomic
+  features for the pre-operative scans of the {TCGA-GBM} collection.'' The
+  Cancer Imaging Archive, 2017.
+\newblock doi:~\nolinkurl{10.7937/K9/TCIA.2017.KLXWJJ1Q}.
+
+\bibitem{bakas2017tcgalgg}
+S.~Bakas, H.~Akbari, A.~Sotiras, M.~Bilello, M.~Rozycki, J.~S. Kirby, J.~B.
+  Freymann, K.~Farahani, and C.~Davatzikos, ``Segmentation labels and radiomic
+  features for the pre-operative scans of the {TCGA-LGG} collection.'' The
+  Cancer Imaging Archive, 2017.
+\newblock doi:~\nolinkurl{10.7937/K9/TCIA.2017.GJQ7R0EF}.
+
+\bibitem{adewole2024bratsafricatcia}
+M.~Adewole, J.~D. Rudie, {\em et~al.}, ``Expanding the brain tumor segmentation
+  ({BraTS}) data to include {African} populations ({BraTS-Africa}) (version 1)
+  [dataset].'' The Cancer Imaging Archive, 2024.
+\newblock doi:~\nolinkurl{10.7937/v8h6-8x67}.
+
+\bibitem{kingma2015adam}
+D.~P. Kingma and J.~Ba, ``Adam: A method for stochastic optimization,'' in {\em
+  International Conference on Learning Representations ({ICLR})}, 2015.
+
+\bibitem{micikevicius2018mixed}
+P.~Micikevicius, S.~Narang, J.~Alben, G.~Diamos, E.~Elsen, D.~Garcia,
+  B.~Ginsburg, M.~Houston, O.~Kuchaiev, G.~Venkatesh, and H.~Wu, ``Mixed
+  precision training,'' in {\em International Conference on Learning
+  Representations ({ICLR})}, 2018.
+
+\bibitem{brier1950verification}
+G.~W. Brier, ``Verification of forecasts expressed in terms of probability,''
+  {\em Monthly Weather Review}, vol.~78, no.~1, pp.~1--3, 1950.
+\newblock doi:~\nolinkurl{10.1175/1520-0493(1950)078<0001:VOFEIT>2.0.CO;2}.
+
+\bibitem{saito2015precision}
+T.~Saito and M.~Rehmsmeier, ``The precision-recall plot is more informative
+  than the {ROC} plot when evaluating binary classifiers on imbalanced
+  datasets,'' {\em PLoS ONE}, vol.~10, no.~3, p.~e0118432, 2015.
+\newblock doi:~\nolinkurl{10.1371/journal.pone.0118432}.
+
+\bibitem{efron1993bootstrap}
+B.~Efron and R.~J. Tibshirani, {\em An Introduction to the Bootstrap}.
+\newblock New York: Chapman \& Hall, 1993.
+\newblock doi:~\nolinkurl{10.1201/9780429246593}.
+
+\end{thebibliography}

@@ -1,4 +1,0 @@
-path	parent	name	id	synapseStore	contentType	used	executed	activityName	activityDescription
-c:\users\srite\onedrive\desktop\uncertainty_medical_segmentation\asnr-miccai-brats2023-gli-challenge-trainingdata.zip	syn51514105	ASNR-MICCAI-BraTS2023-GLI-Challenge-TrainingData.zip	syn51514132	True	application/zip				
-c:\users\srite\onedrive\desktop\uncertainty_medical_segmentation\asnr-miccai-brats2023-gli-challenge-validationdata.zip	syn51514105	ASNR-MICCAI-BraTS2023-GLI-Challenge-ValidationData.zip	syn51514110	True	application/zip				
-c:\users\srite\onedrive\desktop\uncertainty_medical_segmentation\brats2023_2017_gli_mapping.xlsx	syn51514105	BraTS2023_2017_GLI_Mapping.xlsx	syn51615438	True	application/vnd.openxmlformats-officedocument.spreadsheetml.sheet				

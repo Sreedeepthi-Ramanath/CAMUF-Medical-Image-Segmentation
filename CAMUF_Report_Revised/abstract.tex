@@ -1,0 +1,16 @@
+
+
+
+
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+
+A brain tumor segmentation model should indicate where its prediction may be wrong, not only where the tumor is. Deep learning methods perform well on medical image segmentation, but they still make errors in ambiguous regions, especially near tumor boundaries, and a conventional segmentation model outputs a mask without marking which parts of it are unreliable.
+
+This project studies uncertainty-aware brain tumor segmentation on multimodal magnetic resonance imaging (MRI). A U-Net is trained on four MRI modalities (T1-weighted, contrast-enhanced T1-weighted, T2-weighted, and T2-FLAIR), and its uncertainty is estimated with three methods: Monte Carlo Dropout, enhanced Test-Time Augmentation, and Deep Ensembles.
+
+The main contribution is Calibrated Adaptive Multi-source Uncertainty Fusion (CAMUF), which combines calibrated uncertainty estimates with prediction disagreement, boundary proximity, and image-derived features. A multilayer perceptron takes thirteen pixelwise features and outputs an estimate of segmentation-error risk.
+
+Experiments use the BraTS adult glioma dataset at two spatial resolutions, $128 \times 128$ and $240 \times 240$. The evaluation covers segmentation quality, detection of segmentation errors from uncertainty, calibration, and risk-based selective review. The trained framework is also applied, without retraining, to BraTS-Africa to examine its behavior under dataset shift. There, CAMUF reaches an error-detection AUPRC of 0.342, compared with 0.317 for Deep Ensemble uncertainty (patient-bootstrap 95\% interval of the difference: 0.009 to 0.041), but it has lower AUROC than all three methods and worse calibration than the individually calibrated ones. Fusion therefore helps to rank likely errors, while the fused risk scores still need their own calibration.
+
+The result is a reproducible framework for studying how segmentation predictions, uncertainty estimates, and pixelwise errors relate to one another. It is meant to support research on interpretable, reliability-aware segmentation, not autonomous clinical decision-making.

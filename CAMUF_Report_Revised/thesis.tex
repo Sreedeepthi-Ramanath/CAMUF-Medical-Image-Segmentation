@@ -1,0 +1,214 @@
+\documentclass{thesisclass}
+% Based on thesisclass.cls of Timo Rohrberg, 2009
+% ----------------------------------------------------------------
+% Thesis - Main document
+% ----------------------------------------------------------------
+
+\usepackage{listings}
+\usepackage[nohyperlinks]{acronym}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{placeins}
+\usepackage{pdflscape}
+
+% Compact publication-style spacing while retaining the university template.
+\usepackage{microtype}
+\hypersetup{hidelinks}
+\raggedbottom
+\let\cleardoublepage\clearpage
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\textfloatsep}{12pt plus 3pt minus 2pt}
+\setlength{\floatsep}{10pt plus 2pt minus 2pt}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.65}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{5}
+\captionsetup{font=small,labelfont=bf,skip=6pt}
+\makeatletter
+\setlength{\@fptop}{0pt}
+\makeatother
+
+%% -------------------------------
+%% |  Information for PDF file   |
+%% -------------------------------
+\hypersetup{
+ pdfauthor={Roshan Kumar Gupta, Manisha Samal, Sreedeepthi Ramanath},
+ pdftitle={CAMUF: Calibrated Adaptive Multi-source Uncertainty Fusion},
+ pdfsubject={Medical Image Processing Practicum Report},
+ pdfkeywords={Brain tumor segmentation, uncertainty, calibration, CAMUF, BraTS}
+}
+
+
+%% -------------------------------
+%% |   New Title Page Info       |
+%% -------------------------------
+
+\newcommand{\docType}{Praktikum Report} % select your thesis type
+\newcommand{\mainTitle}{CAMUF: Calibrated Adaptive Multi-source Uncertainty Fusion for Brain Tumor Segmentation}
+
+\newcommand{\authorName}{Roshan Kumar Gupta\\ Manisha Samal\\ Sreedeepthi Ramanath}
+
+\newcommand{\reviewerOneName}{Prof. Dr. Radu Timofte}
+\newcommand{\reviewerOneTask}{Supervisor}
+
+%\newcommand{\reviewerOneName}{Prof. Dr. Radu Timofte}
+%\newcommand{\reviewerOneTask}{Supervisor/First Reviewer}
+
+
+% if no advisor remove next lines
+\newcommand{\advisorOneName}{Dr. Fayaz Ali}
+\newcommand{\advisorOneTask}{Project Advisor}
+
+% if only one advisor remove next two lines
+
+% if no external advisor remove next two lines
+%\newcommand{\advisorExtName}{Name External Advisor}
+%\newcommand{\advisorExtTask}{External Advisor}
+
+\newcommand{\submissionTime}{November 4, 2026}
+
+%% -------------------------------
+%% | Information for Declaration |
+%% -------------------------------
+\newcommand{\place}{Würzburg}
+
+%% ---------------------------------
+%% | ToDo Marker - only for draft! |
+%% ---------------------------------
+% Remove this section for final version!
+\setlength{\marginparwidth}{20mm}
+
+\newcommand{\margtodo}
+{\marginpar{\textbf{\textcolor{red}{ToDo}}}{}}
+
+\newcommand{\todo}[1]
+{{\textbf{\textcolor{red}{(\margtodo{}#1)}}}{}}
+
+
+%% --------------------------------
+%% | Old Marker - only for draft! |
+%% --------------------------------
+% Remove this section for final version!
+\newenvironment{deprecated}
+{\begin{color}{gray}}
+{\end{color}}
+
+
+%% --------------------------------
+%% | Settings for word separation |
+%% --------------------------------
+% Help for separation:
+% In german package the following hints are additionally available:
+% "- = Additional separation
+% "| = Suppress ligation and possible separation (e.g. Schaf"|fell)
+% "~ = Hyphenation without separation (e.g. bergauf und "~ab)
+% "= = Hyphenation with separation before and after
+% "" = Separation without a hyphenation (e.g. und/""oder)
+
+% Describe separation hints here:
+\hyphenation{
+% Pro-to-koll-in-stan-zen
+% Ma-na-ge-ment  Netz-werk-ele-men-ten
+% Netz-werk Netz-werk-re-ser-vie-rung
+% Netz-werk-adap-ter Fein-ju-stier-ung
+% Da-ten-strom-spe-zi-fi-ka-tion Pa-ket-rumpf
+% Kon-troll-in-stanz
+}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Here, main documents begins %%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+
+% Remove the following line for German text
+\selectlanguage{english}
+
+\frontmatter
+\pagenumbering{roman}
+\include{titlepage}
+% reset margins to standrad for text
+\setmarginsrb{3cm}{1cm}{3cm}{1cm}{6mm}{7mm}{5mm}{15mm}
+
+\include{abstract}
+% if this is a bachelor/master thesis then uncomment the following
+% \include{summary}
+
+\include{acknowledgements}
+
+%% -------------------
+%% |   Directories   |
+%% -------------------
+% set the table of contents depth (= section levels which should be included in TOC)
+\setcounter{tocdepth}{2}
+\tableofcontents
+
+
+
+%% -----------------
+%% |   Main part   |
+%% -----------------
+\mainmatter
+\pagenumbering{arabic}
+\include{introduction}
+\include{background}
+\include{relatedwork}
+\include{approach}
+\include{implementation}
+\include{evaluation}
+\include{conclusion}
+
+
+
+%% ----------------
+%% |   Listings   |
+%% ----------------
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{\listfigurename}
+\listoffigures
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{\listtablename}
+\listoftables
+
+
+
+\include{acronyms}
+
+
+%% --------------------
+%% |   Bibliography   |
+%% --------------------
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{\bibname}
+
+\bibliographystyle{ieeetr}
+												  
+% Use IEEEtran for numeric references
+%\bibliographystyle{IEEEtranSA})
+
+\bibliography{thesis}
+
+
+%% ----------------
+%% |   Appendix   |
+%% ----------------
+\clearpage
+
+\input{appendix}
+
+%% -------------------
+%% |   Declaration   |
+%% -------------------
+\end{document}

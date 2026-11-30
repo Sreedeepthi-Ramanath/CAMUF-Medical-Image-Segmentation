@@ -36,6 +36,103 @@ brats_env/
 *.pth
 *.pt
 
-# Results
-results/
+# Results: retain lightweight evaluation files
+# while excluding large prediction caches
+/results/uncertainty_cache/
 reports/
+# ============================================
+# CAMUF — Local data and backup links
+# ============================================
+
+# Large experiment directories and symlinks
+/model_artifacts/
+
+# BraTS-Africa local data links
+/external_validation/brats_africa/processed_128/
+/external_validation/brats_africa/results/uncertainty/
+
+# Local environments and configuration
+.env
+.env.*
+.venv/
+*.log
+
+# Model and calibration artifacts
+*.ckpt
+*.joblib
+*.pkl
+
+# Additional large scientific arrays
+*.npy
+*.npz
+
+# Local backup of Git configuration
+.gitignore.backup
+
+# Local symlink to the 240x240 cluster backup
+/resolution_240_experiment
+
+# Local cache symlinks (Git treats symlinks as files)
+/results/camuf_test_cache
+/results/uncertainty_cache/mc_dropout
+/results/uncertainty_cache/tta
+/results/uncertainty_cache/deep_ensemble
+
+# BraTS-Africa prediction symlink
+/external_validation/brats_africa/results/camuf_frozen/probabilities
+/README.previous.md
+# Dataset metadata and patient identifiers
+brats2023_2017_gli_mapping.xlsx
+synapse_metadata_manifest.tsv
+**/selected_patients*
+**/patient_metrics.csv
+**/*patient_metrics*.csv
+
+# Private configuration and credentials
+.env
+.env.*
+!.env.example
+**/secrets.toml
+**/credentials.json
+**/HANDOVER.md
+
+# Python generated files
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# Raw medical imaging data
+*.nii
+*.nii.gz
+*.dcm
+
+# Model checkpoints
+*.pth
+*.pt
+*.ckpt
+
+# Temporary LaTeX files
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+
+# Patient-level evaluation records
+**/patient_summary.csv
+**/patient_same_target_metrics.csv
+**/patient_raw_uncertainty_metrics.csv
+**/patient_segmentation_diagnosis.csv
+
+# Dataset identifiers and selection lists
+**/selected_patients.txt
+**/brats2023_2017_gli_mapping.xlsx
+**/synapse_metadata_manifest.tsv
+
+# Internal experiment configuration snapshots
+experiments/resolution_240/*-240.json
+experiments/resolution_240/gpu-check.json
